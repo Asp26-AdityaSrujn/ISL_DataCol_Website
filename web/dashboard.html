@@ -9,93 +9,49 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0d1424;
-      --surface-2: #131d33;
-      --border: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #3b82f6;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #070b14; --surface: #0d1424; --surface-2: #131d33; --border: #1e293b;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #3b82f6;
+      --green: #10b981; --amber: #f59e0b; --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      min-height: 100vh;
-      font-size: 13px;
-      line-height: 1.5;
-    }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 13px; line-height: 1.5; }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .sidebar {
-      width: 240px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-    }
-    .brand { padding: 18px 16px; border-bottom: 1px solid var(--border); }
-    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+    .sidebar { width: 240px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+    .brand { padding: 16px; border-bottom: 1px solid var(--border); }
+    .brand h1 { font-size: 15px; font-weight: 700; color: #fff; }
     .brand span { font-size: 11px; color: var(--accent); display: block; margin-top: 2px; }
-    .nav { padding: 10px 8px; flex: 1; overflow-y: auto; }
-    .nav-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 9px 12px; border-radius: 6px;
-      color: var(--muted); cursor: pointer; font-weight: 500;
-      transition: background 0.15s, color 0.15s;
-      margin-bottom: 2px;
-    }
+    .nav { padding: 8px; flex: 1; overflow-y: auto; }
+    .nav-item { display: flex; align-items: center; padding: 8px 12px; border-radius: 6px; color: var(--muted); cursor: pointer; font-weight: 500; margin-bottom: 2px; }
     .nav-item:hover { background: var(--surface-2); color: var(--text); }
     .nav-item.active { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
     .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .topbar {
-      height: 54px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 20px;
-    }
+    .topbar { height: 52px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
     .topbar-title { font-size: 15px; font-weight: 600; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-      background: var(--surface-2); border: 1px solid var(--border);
-    }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
     .badge.green { color: var(--green); border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.1); }
     .badge.amber { color: var(--amber); border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.1); }
     .badge.red { color: var(--red); border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.1); }
     .badge.blue { color: var(--accent); border-color: rgba(56,189,248,0.3); background: rgba(56,189,248,0.1); }
-    .content { padding: 20px; flex: 1; overflow-y: auto; }
+    .content { padding: 18px; flex: 1; overflow-y: auto; }
     .section { display: none; }
     .section.active { display: block; }
     .grid { display: grid; gap: 14px; }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
     .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-    .grid-5 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .grid-5 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .card-title { font-size: 13px; font-weight: 600; color: #fff; }
-    .stat-val { font-size: 24px; font-weight: 700; color: #fff; margin: 4px 0; }
+    .stat-val { font-size: 22px; font-weight: 700; color: #fff; margin: 4px 0; }
     .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    input, select, textarea {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 7px 10px; border-radius: 6px; font-size: 12px; font-family: inherit; width: 100%;
-    }
+    input, select, textarea { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 12px; font-family: inherit; width: 100%; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 7px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      cursor: pointer; transition: opacity 0.15s, background 0.15s; text-decoration: none;
-    }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; text-decoration: none; }
     .btn:hover { background: #1e293b; }
     .btn-primary { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
     .btn-success { background: var(--green); border-color: var(--green); color: #052e16; }
@@ -105,12 +61,9 @@
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
     tr:hover td { background: rgba(255,255,255,0.02); }
-    .preview-box {
-      background: #04070d; border: 1px solid var(--border); border-radius: 6px;
-      height: 140px; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; margin-top: 8px;
-    }
-    .preview-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .preview-box { background: #04070d; border: 1px solid var(--border); border-radius: 6px; height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-top: 6px; }
+    .preview-box img, video { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .warn-box { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--amber); padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -120,19 +73,20 @@
       <span>Multimodal Benchmark Lab</span>
     </div>
     <nav class="nav" id="nav">
-      <div class="nav-item active" data-sec="overview">1. Overview</div>
+      <div class="nav-item active" data-sec="overview">1. Research Overview</div>
       <div class="nav-item" data-sec="capture">2. Studio Capture</div>
-      <div class="nav-item" data-sec="signers">3. Signer Management</div>
-      <div class="nav-item" data-sec="scheduler">4. Task Scheduler</div>
-      <div class="nav-item" data-sec="hardware">5. Sensor &amp; Hardware</div>
-      <div class="nav-item" data-sec="calibration">6. Calibration</div>
-      <div class="nav-item" data-sec="review">7. Review &amp; Annotation</div>
-      <div class="nav-item" data-sec="explorer">8. Dataset Explorer</div>
-      <div class="nav-item" data-sec="analytics">9. Analytics &amp; Export</div>
-      <div class="nav-item" data-sec="settings">10. Settings</div>
+      <div class="nav-item" data-sec="review">3. Review &amp; Pose</div>
+      <div class="nav-item" data-sec="pairing">4. QR Pairing &amp; Setup</div>
+      <div class="nav-item" data-sec="signers">5. Participant Management</div>
+      <div class="nav-item" data-sec="scheduler">6. Task Scheduler</div>
+      <div class="nav-item" data-sec="conditions">7. Adverse Conditions</div>
+      <div class="nav-item" data-sec="hardware">8. Hardware &amp; Calibration</div>
+      <div class="nav-item" data-sec="explorer">9. Dataset Explorer</div>
+      <div class="nav-item" data-sec="analytics">10. Analytics</div>
+      <div class="nav-item" data-sec="settings">11. Settings</div>
     </nav>
     <div class="sidebar-footer">
-      <div>Role: <strong id="roleLabel">Researcher</strong></div>
+      <div>Role: <strong id="roleLabel">Principal Researcher</strong></div>
       <div style="margin-top:4px;">Storage: <span id="sidebarFree">--</span> GB free</div>
     </div>
   </aside>
@@ -140,7 +94,7 @@
   <div class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <span class="topbar-title" id="pageTitle">Research Command Center</span>
+        <span class="topbar-title" id="pageTitle">Research Overview</span>
         <span class="badge blue" id="liveStateBadge">IDLE</span>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
@@ -154,40 +108,68 @@
     </header>
 
     <main class="content">
+      <!-- 1. RESEARCH OVERVIEW -->
       <section class="section active" id="sec-overview">
-        <div class="grid grid-4" style="margin-bottom:16px;">
+        <div class="grid grid-4" style="margin-bottom:14px;">
           <div class="card"><div class="stat-label">Registered Participants</div><div class="stat-val" id="ov-participants">0</div></div>
           <div class="card"><div class="stat-label">Total Takes Recorded</div><div class="stat-val" id="ov-takes">0</div></div>
           <div class="card"><div class="stat-label">Scheduled Tasks</div><div class="stat-val" id="ov-tasks">0</div></div>
           <div class="card"><div class="stat-label">Devices Online</div><div class="stat-val" id="ov-devices">0 / 5</div></div>
         </div>
-        <div class="grid grid-5" id="overviewDeviceCards" style="margin-bottom:16px;"></div>
+        <div class="grid grid-5" id="overviewDeviceCards" style="margin-bottom:14px;"></div>
         <div class="card">
           <div class="card-header"><span class="card-title">Recent Audit &amp; Activity Timeline</span></div>
           <table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead><tbody id="ov-audit"></tbody></table>
         </div>
       </section>
 
+      <!-- 2. CHANNEL A: STUDIO CAPTURE -->
       <section class="section" id="sec-capture">
         <div class="grid grid-2">
           <div class="card">
-            <div class="card-header"><span class="card-title">Session &amp; Recording Control</span></div>
+            <div class="card-header"><span class="card-title">Recording Deck</span></div>
             <div class="form-row">
               <div><label>Participant ID</label><input id="cap-pid" value="S001" /></div>
-              <div><label>Gloss / Sentence</label><input id="cap-gloss" value="G0001 - HELLO" /></div>
+              <div><label>Gloss / Sentence</label><select id="cap-gloss-sel" onchange="if(this.value)document.getElementById('cap-gloss').value=this.value"></select></div>
+              <div><label>Custom Gloss</label><input id="cap-gloss" value="G0001 - HELLO" /></div>
               <div><label>Repetition</label><input id="cap-rep" type="number" value="1" min="1" /></div>
             </div>
             <div class="form-row">
-              <div><label>Mode</label><select id="cap-mode"><option value="isolated">Isolated</option><option value="continuous">Continuous</option></select></div>
-              <div><label>Condition</label><select id="cap-cond"><option value="normal">normal</option><option value="low_light">low_light</option><option value="backlight">backlight</option><option value="clutter">clutter</option><option value="fast_signing">fast_signing</option><option value="standing">standing</option><option value="seated">seated</option><option value="partial_occlusion">partial_occlusion</option></select></div>
+              <div><label>Mode</label><select id="cap-mode"><option value="isolated">Isolated Gloss</option><option value="continuous">Continuous Sentence</option></select></div>
+              <div><label>Adverse Condition</label>
+                <select id="cap-cond">
+                  <option value="normal">normal</option><option value="low_light">low_light</option><option value="backlight">backlight</option>
+                  <option value="clutter">clutter</option><option value="fast_signing">fast_signing</option><option value="standing">standing</option>
+                  <option value="seated">seated</option><option value="partial_occlusion">partial_occlusion</option><option value="other">other</option>
+                </select>
+              </div>
               <div><label>Posture</label><select id="cap-posture"><option value="standing">standing</option><option value="seated">seated</option></select></div>
             </div>
-            <div style="display:flex; gap:12px; margin:10px 0; align-items:center;">
-              <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="cap-consent" checked style="width:auto;" /> Consent Verified</label>
-              <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="cap-placement" checked style="width:auto;" /> Placement Verified</label>
-              <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="cap-test" style="width:auto;" /> Partial/Test Mode</label>
+            <div class="form-row">
+              <div><label>Height (cm)</label><input id="cap-height" type="number" placeholder="170" /></div>
+              <div><label>Lux</label><input id="cap-lux" type="number" placeholder="350" /></div>
+              <div><label>Calibration ID</label><input id="cap-cal" placeholder="CAL-..." /></div>
+              <div><label>Lead-in (ms)</label><input id="cap-lead" type="number" value="3000" /></div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <div class="form-row">
+              <div><label>Notes</label><input id="cap-notes" placeholder="Session notes..." /></div>
+            </div>
+            <div style="margin:8px 0;">
+              <label>Active Devices</label>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;">
+                <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" class="role-cb" value="left" checked style="width:auto;" /> LEFT</label>
+                <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" class="role-cb" value="center" checked style="width:auto;" /> CENTER</label>
+                <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" class="role-cb" value="right" checked style="width:auto;" /> RIGHT</label>
+                <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" class="role-cb" value="kinect" checked style="width:auto;" /> KINECT</label>
+                <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" class="role-cb" value="leap" checked style="width:auto;" /> LEAP</label>
+              </div>
+            </div>
+            <div style="display:flex; gap:12px; margin:10px 0; align-items:center; flex-wrap:wrap;">
+              <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="cap-consent" checked style="width:auto;" /> Consent Confirmed</label>
+              <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="cap-placement" checked style="width:auto;" /> Signing-Space Confirmed</label>
+              <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="cap-test" style="width:auto;" /> Test / Partial Mode</label>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
               <button class="btn btn-success" onclick="startTake()">▶ Start Recording</button>
               <button class="btn btn-danger" onclick="stopTake()">■ Stop Recording</button>
               <button class="btn" onclick="pushPrompt()">Sync Signer Prompt</button>
@@ -195,17 +177,65 @@
             <div id="cap-msg" style="margin-top:10px; font-size:12px; color:var(--accent);"></div>
           </div>
           <div class="card">
-            <div class="card-header"><span class="card-title">Live Sensor Previews</span></div>
-            <div class="grid grid-2">
+            <div class="card-header"><span class="card-title">Live Sensor Previews (6 Channels)</span></div>
+            <div class="grid grid-3">
               <div><div class="stat-label">LEFT RGB</div><div class="preview-box"><img id="prev-left" alt="left" /></div></div>
               <div><div class="stat-label">CENTER RGB</div><div class="preview-box"><img id="prev-center" alt="center" /></div></div>
               <div><div class="stat-label">RIGHT RGB</div><div class="preview-box"><img id="prev-right" alt="right" /></div></div>
               <div><div class="stat-label">KINECT DEPTH</div><div class="preview-box"><img id="prev-depth" alt="depth" /></div></div>
+              <div><div class="stat-label">KINECT IR</div><div class="preview-box"><img id="prev-ir" alt="ir" /></div></div>
+              <div><div class="stat-label">BODY INDEX</div><div class="preview-box"><img id="prev-body_index" alt="body_index" /></div></div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 3. CHANNEL B: REVIEW & POSE -->
+      <section class="section" id="sec-review">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header"><span class="card-title">Filter Takes</span></div>
+          <div class="form-row">
+            <div><label>Search (Gloss / ID)</label><input id="rev-search" placeholder="Search..." oninput="renderReviewTable()" /></div>
+            <div><label>Participant</label><input id="rev-f-pid" placeholder="e.g. S001" oninput="renderReviewTable()" /></div>
+            <div><label>Condition</label><select id="rev-f-cond" onchange="renderReviewTable()"><option value="">All</option><option value="normal">normal</option><option value="low_light">low_light</option><option value="backlight">backlight</option><option value="clutter">clutter</option><option value="fast_signing">fast_signing</option><option value="standing">standing</option><option value="seated">seated</option><option value="partial_occlusion">partial_occlusion</option><option value="other">other</option></select></div>
+            <div><label>Status</label><select id="rev-f-stat" onchange="renderReviewTable()"><option value="">All</option><option value="review">review</option><option value="approved_pilot">approved_pilot</option><option value="test_saved">test_saved</option><option value="retake">retake</option><option value="rejected">rejected</option><option value="incomplete">incomplete</option></select></div>
+          </div>
+          <table><thead><tr><th>Take ID</th><th>Participant</th><th>Gloss</th><th>Condition</th><th>Tier</th><th>Status</th><th>Inspect</th></tr></thead><tbody id="rev-table"></tbody></table>
+        </div>
+        <div class="card" id="rev-inspector" style="display:none;">
+          <div class="card-header">
+            <span class="card-title">Take Inspector: <span id="insp-id" class="mono"></span></span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="processTake(currentTakeId)">Run Pose / Process</button>
+              <button class="btn btn-sm btn-success" onclick="reviewTake(currentTakeId,'approved_pilot')">Approve</button>
+              <button class="btn btn-sm" onclick="reviewTake(currentTakeId,'test_saved')">Test Saved</button>
+              <button class="btn btn-sm btn-danger" onclick="reviewTake(currentTakeId,'retake')">Retake</button>
+              <button class="btn btn-sm btn-danger" onclick="reviewTake(currentTakeId,'rejected')">Reject</button>
+            </div>
+          </div>
+          <div id="insp-sync-warn" class="warn-box">Streams are not scientifically synchronized unless timestamp alignment is verified.</div>
+          <div class="grid grid-3" id="insp-videos" style="margin-bottom:12px;"></div>
+          <pre id="insp-meta" class="mono" style="font-size:11px;color:var(--accent);white-space:pre-wrap;max-height:240px;overflow:auto;"></pre>
+        </div>
+      </section>
+
+      <!-- 4. CHANNEL C: QR PAIRING & SETUP -->
+      <section class="section" id="sec-pairing">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header">
+            <span class="card-title">Network &amp; HTTPS Certificate Setup</span>
+            <a class="btn btn-sm btn-primary" href="/ca/rootCA.pem">Download Root CA (.pem)</a>
+          </div>
+          <div class="form-row">
+            <div><label>Select LAN IP / Interface</label><select id="qr-ip-select" onchange="loadQRs()"></select></div>
+            <div><label>Scheme &amp; Port</label><input id="qr-scheme-port" readonly /></div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);">Install the Root CA on each mobile phone to enable HTTPS camera permissions over LAN. Scan the role-specific QR codes below.</p>
+        </div>
+        <div class="grid grid-4" id="qrGrid"></div>
+      </section>
+
+      <!-- 5. PARTICIPANT MANAGEMENT -->
       <section class="section" id="sec-signers">
         <div class="grid grid-2">
           <div class="card">
@@ -229,6 +259,7 @@
         </div>
       </section>
 
+      <!-- 6. TASK SCHEDULER -->
       <section class="section" id="sec-scheduler">
         <div class="grid grid-2">
           <div class="card">
@@ -236,7 +267,7 @@
             <div class="form-row">
               <div><label>Participant IDs (comma-separated)</label><input id="sch-pids" value="S001" /></div>
               <div><label>Repetitions</label><input id="sch-reps" type="number" value="2" min="1" /></div>
-              <div><label>Max Words (optional)</label><input id="sch-maxw" type="number" value="10" /></div>
+              <div><label>Max Words</label><input id="sch-maxw" type="number" value="10" /></div>
             </div>
             <button class="btn btn-primary" onclick="generateSchedule()">Generate Balanced Tasks</button>
             <div id="sch-msg" style="margin-top:8px;color:var(--accent);"></div>
@@ -248,15 +279,17 @@
         </div>
       </section>
 
-      <section class="section" id="sec-hardware">
-        <div class="card" style="margin-bottom:16px;">
-          <div class="card-header"><span class="card-title">Phone QR Pairing</span></div>
-          <div class="grid grid-4" id="qrGrid"></div>
+      <!-- 7. ADVERSE CONDITIONS -->
+      <section class="section" id="sec-conditions">
+        <div class="card">
+          <div class="card-header"><span class="card-title">9 Experimental Conditions (from conditions.csv)</span></div>
+          <table><thead><tr><th>Condition</th><th>Default Posture</th><th>Protocol</th><th>Required Notes / Metadata</th></tr></thead><tbody id="cond-table"></tbody></table>
         </div>
-        <div class="grid grid-5" id="hwDeviceCards"></div>
       </section>
 
-      <section class="section" id="sec-calibration">
+      <!-- 8. HARDWARE & CALIBRATION -->
+      <section class="section" id="sec-hardware">
+        <div class="grid grid-5" id="hwDeviceCards" style="margin-bottom:14px;"></div>
         <div class="grid grid-2">
           <div class="card">
             <div class="card-header"><span class="card-title">New Calibration Record</span></div>
@@ -273,13 +306,7 @@
         </div>
       </section>
 
-      <section class="section" id="sec-review">
-        <div class="card">
-          <div class="card-header"><span class="card-title">Takes Pending Review / Recent Takes</span></div>
-          <table><thead><tr><th>Take ID</th><th>Participant</th><th>Gloss</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rev-table"></tbody></table>
-        </div>
-      </section>
-
+      <!-- 9. DATASET EXPLORER -->
       <section class="section" id="sec-explorer">
         <div class="card">
           <div class="card-header"><span class="card-title">All Recorded Takes</span></div>
@@ -287,6 +314,7 @@
         </div>
       </section>
 
+      <!-- 10. ANALYTICS -->
       <section class="section" id="sec-analytics">
         <div class="grid grid-2">
           <div class="card">
@@ -300,11 +328,13 @@
               <a class="btn btn-primary" href="/api/studio/export?format=csv" target="_blank">Export CSV</a>
               <a class="btn" href="/api/studio/export?format=json" target="_blank">Export JSON</a>
               <a class="btn" href="/api/studio/export?format=jsonl" target="_blank">Export JSONL</a>
+              <a class="btn" href="/api/export.csv" target="_blank">Legacy Index CSV</a>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 11. SETTINGS -->
       <section class="section" id="sec-settings">
         <div class="card" style="max-width:520px;">
           <div class="card-header"><span class="card-title">Session &amp; API Configuration</span></div>
@@ -319,6 +349,8 @@
 
   <script>
     let TOKEN = localStorage.getItem('isl_token') || '';
+    let allTakes = [];
+    let currentTakeId = null;
     document.getElementById('set-token').value = TOKEN;
 
     function saveToken() {
@@ -331,10 +363,7 @@
       const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
       if (TOKEN) headers['x-token'] = TOKEN;
       const res = await fetch(path, { ...opts, headers });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || res.statusText);
-      }
+      if (!res.ok) throw new Error((await res.text()) || res.statusText);
       return res.json();
     }
 
@@ -376,18 +405,16 @@
 
         const devs = st.devices || {};
         const roles = ['left', 'center', 'right', 'kinect', 'leap'];
-        const onlineCount = roles.filter(r => devs[r] && devs[r].live).length;
-        document.getElementById('ov-devices').textContent = `${onlineCount} / 5`;
-
+        document.getElementById('ov-devices').textContent = `${roles.filter(r => devs[r] && devs[r].live).length} / 5`;
         const cardsHtml = roles.map(r => renderDeviceCard(r, devs[r])).join('');
         document.getElementById('overviewDeviceCards').innerHTML = cardsHtml;
         document.getElementById('hwDeviceCards').innerHTML = cardsHtml;
 
-        ['left', 'center', 'right', 'depth'].forEach(r => {
+        ['left', 'center', 'right', 'depth', 'ir', 'body_index'].forEach(r => {
           const img = document.getElementById('prev-' + r);
           if (img) img.src = `/api/preview/${r}?t=${Date.now()}${TOKEN ? '&token=' + encodeURIComponent(TOKEN) : ''}`;
         });
-      } catch (e) { console.warn(e); }
+      } catch (e) {}
     }
 
     async function refreshStudio() {
@@ -419,35 +446,94 @@
           `<tr><td class="mono">${c.calibration_id}</td><td>${c.operator}</td><td><span class="badge ${c.valid?'green':'amber'}">${c.quality_status}</span></td><td><button class="btn btn-sm" onclick="validateCal('${c.calibration_id}')">Verify</button></td></tr>`
         ).join('');
 
-        const takes = await api('/api/takes');
-        document.getElementById('rev-table').innerHTML = takes.slice(0, 25).map(t =>
-          `<tr><td class="mono">${t.id.slice(0,8)}</td><td>${t.participant}</td><td>${t.gloss}</td><td>${t.condition}</td><td><span class="badge">${t.status}</span></td>
-          <td><button class="btn btn-sm btn-success" onclick="reviewTake('${t.id}','approved_pilot')">Approve</button> <button class="btn btn-sm btn-danger" onclick="reviewTake('${t.id}','retake')">Retake</button></td></tr>`
+        const conds = await api('/api/studio/conditions');
+        document.getElementById('cond-table').innerHTML = conds.items.map(c =>
+          `<tr><td class="mono">${c.condition}</td><td>${c.posture}</td><td>${c.protocol}</td><td>${c.required_notes}</td></tr>`
         ).join('');
-        document.getElementById('exp-table').innerHTML = takes.map(t =>
+
+        allTakes = await api('/api/takes');
+        renderReviewTable();
+        document.getElementById('exp-table').innerHTML = allTakes.map(t =>
           `<tr><td class="mono">${t.id.slice(0,8)}</td><td>${t.participant}</td><td>${t.gloss}</td><td>${t.mode}</td><td>${t.condition}</td><td>${t.capture_tier||''}</td><td>${t.status}</td></tr>`
         ).join('');
-      } catch (e) { console.warn(e); }
+      } catch (e) {}
     }
 
-    async function loadQRs() {
+    function renderReviewTable() {
+      const q = (document.getElementById('rev-search').value || '').toLowerCase();
+      const fp = (document.getElementById('rev-f-pid').value || '').toLowerCase();
+      const fc = document.getElementById('rev-f-cond').value;
+      const fs = document.getElementById('rev-f-stat').value;
+      const filtered = allTakes.filter(t => {
+        if (q && !(t.id + ' ' + (t.gloss || '')).toLowerCase().includes(q)) return false;
+        if (fp && !(t.participant || '').toLowerCase().includes(fp)) return false;
+        if (fc && t.condition !== fc) return false;
+        if (fs && t.status !== fs) return false;
+        return true;
+      });
+      document.getElementById('rev-table').innerHTML = filtered.slice(0, 30).map(t =>
+        `<tr><td class="mono">${t.id.slice(0,8)}</td><td>${t.participant}</td><td>${t.gloss}</td><td>${t.condition}</td><td>${t.capture_tier||''}</td><td><span class="badge">${t.status}</span></td>
+        <td><button class="btn btn-sm btn-primary" onclick="inspectTake('${t.id}')">Inspect</button></td></tr>`
+      ).join('');
+    }
+
+    async function inspectTake(tid) {
+      currentTakeId = tid;
+      const t = await api(`/api/takes/${tid}`);
+      document.getElementById('rev-inspector').style.display = 'block';
+      document.getElementById('insp-id').textContent = tid;
+      document.getElementById('insp-sync-warn').style.display = t.sync_verified ? 'none' : 'block';
+      const vids = ['left', 'center', 'right'].map(r => {
+        const f = (t.files || []).find(x => x.startsWith(r + '/video.'));
+        return f ? `<div><div class="stat-label">${r.toUpperCase()}</div><video controls src="/media/${tid}/${f}${TOKEN ? '?token=' + encodeURIComponent(TOKEN) : ''}"></video></div>`
+                 : `<div><div class="stat-label">${r.toUpperCase()}</div><div class="preview-box">No video</div></div>`;
+      }).join('');
+      document.getElementById('insp-videos').innerHTML = vids;
+      document.getElementById('insp-meta').textContent = JSON.stringify(t, null, 2);
+    }
+
+    async function loadGlosses() {
+      try {
+        const g = await api('/api/glosses');
+        document.getElementById('cap-gloss-sel').innerHTML = '<option value="">-- Select Gloss --</option>' +
+          g.items.map(x => `<option value="${x.id} - ${x.label}">${x.id} - ${x.label} (${x.mode})</option>`).join('');
+      } catch (e) {}
+    }
+
+    async function loadNetworkAndQRs() {
       try {
         const net = await api('/api/network');
-        const ip = (net.ips && net.ips[0] && net.ips[0].ip) || location.hostname;
-        const base = `${net.scheme}://${ip}:${net.port}`;
-        document.getElementById('qrGrid').innerHTML = ['left', 'center', 'right'].map(r => {
-          const url = `${base}/phone?role=${r}${TOKEN ? '&token=' + encodeURIComponent(TOKEN) : ''}`;
-          return `<div class="card" style="text-align:center;">
-            <div class="card-title" style="margin-bottom:8px;">${r.toUpperCase()} PHONE</div>
-            <img src="/api/qr.svg?data=${encodeURIComponent(url)}" style="width:120px;height:120px;background:#fff;padding:4px;border-radius:4px;" />
-            <div class="mono" style="font-size:10px;color:var(--muted);margin-top:6px;word-break:break-all;">${url}</div>
-          </div>`;
-        }).join('');
+        const sel = document.getElementById('qr-ip-select');
+        const ips = (net.ips && net.ips.length) ? net.ips : [{ iface: 'localhost', ip: location.hostname }];
+        sel.innerHTML = ips.map(x => `<option value="${x.ip}">${x.iface} (${x.ip})</option>`).join('');
+        document.getElementById('qr-scheme-port').value = `${net.scheme}://...:${net.port}`;
+        loadQRs(net.scheme, net.port);
       } catch (e) {}
+    }
+
+    function loadQRs(scheme = location.protocol.replace(':', ''), port = location.port || '8000') {
+      const ip = document.getElementById('qr-ip-select').value || location.hostname;
+      const base = `${scheme}://${ip}:${port}`;
+      const cards = ['left', 'center', 'right'].map(r => {
+        const url = `${base}/phone?role=${r}${TOKEN ? '&token=' + encodeURIComponent(TOKEN) : ''}`;
+        return `<div class="card" style="text-align:center;">
+          <div class="card-title" style="margin-bottom:8px;">${r.toUpperCase()} PHONE</div>
+          <img src="/api/qr.svg?data=${encodeURIComponent(url)}" style="width:120px;height:120px;background:#fff;padding:4px;border-radius:4px;" />
+          <div class="mono" style="font-size:10px;color:var(--muted);margin-top:6px;word-break:break-all;">${url}</div>
+        </div>`;
+      });
+      const signerUrl = `${base}/signer`;
+      cards.push(`<div class="card" style="text-align:center;">
+        <div class="card-title" style="margin-bottom:8px;">SIGNER DISPLAY</div>
+        <img src="/api/qr.svg?data=${encodeURIComponent(signerUrl)}" style="width:120px;height:120px;background:#fff;padding:4px;border-radius:4px;" />
+        <div class="mono" style="font-size:10px;color:var(--muted);margin-top:6px;word-break:break-all;">${signerUrl}</div>
+      </div>`);
+      document.getElementById('qrGrid').innerHTML = cards.join('');
     }
 
     async function startTake() {
       try {
+        const roles = Array.from(document.querySelectorAll('.role-cb:checked')).map(c => c.value);
         const body = {
           participant: document.getElementById('cap-pid').value.trim(),
           gloss: document.getElementById('cap-gloss').value.trim(),
@@ -455,10 +541,15 @@
           mode: document.getElementById('cap-mode').value,
           condition: document.getElementById('cap-cond').value,
           posture: document.getElementById('cap-posture').value,
+          height_cm: parseFloat(document.getElementById('cap-height').value) || null,
+          lux: parseFloat(document.getElementById('cap-lux').value) || null,
+          calibration_id: document.getElementById('cap-cal').value.trim(),
+          lead_in_ms: parseInt(document.getElementById('cap-lead').value, 10) || 3000,
+          notes: document.getElementById('cap-notes').value.trim(),
           consent: document.getElementById('cap-consent').checked,
           placement: document.getElementById('cap-placement').checked,
           test_mode: document.getElementById('cap-test').checked,
-          roles: ['left', 'center', 'right', 'kinect', 'leap']
+          roles
         };
         const res = await api('/api/start', { method: 'POST', body: JSON.stringify(body) });
         document.getElementById('cap-msg').textContent = 'Recording started: ' + res.id;
@@ -539,6 +630,12 @@
     async function reviewTake(tid, decision) {
       await api(`/api/takes/${tid}/review`, { method: 'POST', body: JSON.stringify({ decision }) });
       refreshStudio();
+      if (currentTakeId === tid) inspectTake(tid);
+    }
+
+    async function processTake(tid) {
+      await api(`/api/takes/${tid}/process`, { method: 'POST' });
+      if (currentTakeId === tid) inspectTake(tid);
     }
 
     function refreshAll() {
@@ -546,7 +643,8 @@
       refreshStudio();
     }
 
-    loadQRs();
+    loadGlosses();
+    loadNetworkAndQRs();
     refreshAll();
     setInterval(refreshState, 2000);
     setInterval(refreshStudio, 6000);

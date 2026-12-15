@@ -423,4 +423,14 @@ def create_studio_router(
     def get_audit(limit: int = Query(100, ge=1, le=500)):
         return {"items": db.get_audit_logs(limit)}
 
+    @router.get("/conditions")
+    def get_conditions():
+        cond_file = data_root.parent / "conditions.csv"
+        items = []
+        if cond_file.exists():
+            with cond_file.open("r", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    items.append(row)
+        return {"items": items}
+
     return router
