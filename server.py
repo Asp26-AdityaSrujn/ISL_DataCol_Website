@@ -772,3 +772,11 @@ def media(t: str, path: str):
     if not p.is_relative_to(base) or not p.is_file() or p.suffix in ('.tmp', '.part'):
         raise HTTPException(404)
     return FileResponse(p)
+
+
+from studio.db import StudioDB
+from studio.routes import create_studio_router
+
+STUDIO_DB = StudioDB(ROOT / 'studio.sqlite3')
+STUDIO_DB.seed_vocabulary_from_glosses(load_glosses())
+APP.include_router(create_studio_router(STUDIO_DB, ROOT, TAKES, takes, gettake))
