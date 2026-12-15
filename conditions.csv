@@ -1,0 +1,10 @@
+condition,posture,protocol,required_notes
+normal,standing,Uniform comfortable light and plain background,lux if measured; calibration ID
+low_light,standing,Reduce ambient light within comfortable safe limits,lux; exposure; sensor visibility
+backlight,standing,Position bright background source behind signer without glare discomfort,lux; source location
+clutter,standing,Use non-identifying visually busy background,background description
+fast_signing,standing,Ask for natural faster signing without forcing gesture changes,signer self-rated pace
+standing,standing,Repeat reference configuration with upright posture,Leap placement; height
+seated,seated,Repeat same signs in comfortable seated posture,chair and sensor position; calibration ID
+partial_occlusion,standing,Use safe non-contact obstruction for selected camera only,which view; approximate occluded region
+other,standing,Document controlled variation explicitly,all changed variables

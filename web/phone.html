@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ISL-Multi360 · Phone Capture</title>
+<style>
+  :root {
+    --bg: #070d19; --card: #111b2e; --border: #233350;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #10b981; --warn: #f59e0b; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  body.recording { box-shadow: inset 0 0 0 6px var(--bad); }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+  }
+  .brand { font-weight: 700; letter-spacing: 0.02em; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .role-badge {
+    padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.08em; background: #1e3a5f; color: #7dd3fc;
+  }
+  .status-pill {
+    padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 12px;
+    background: #1e293b; color: var(--muted);
+  }
+  .status-pill.ready { background: rgba(16,185,129,.18); color: #34d399; }
+  .status-pill.rec { background: rgba(239,68,68,.24); color: #f87171; animation: pulse 1s infinite; }
+  .status-pill.warn { background: rgba(245,158,11,.2); color: #fbbf24; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+
+  main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; max-width: 680px; width: 100%; margin: 0 auto; }
+  .stage {
+    position: relative; background: #000; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border); aspect-ratio: 16/10; max-height: 52vh;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .guide {
+    position: absolute; inset: 0; pointer-events: none; display: none;
+  }
+  .guide.on { display: block; }
+  .guide svg { width: 100%; height: 100%; }
+  .overlay-banner {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .chip {
+    background: rgba(7,13,25,.78); backdrop-filter: blur(6px);
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.12);
+  }
+  .countdown-big {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(7,13,25,.55); font-size: 92px; font-weight: 900; color: #fde047;
+    text-shadow: 0 4px 24px rgba(0,0,0,.7); pointer-events: none;
+  }
+  .countdown-big.on { display: flex; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input, select {
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: #091224; color: var(--text); font: inherit; font-size: 15px;
+  }
+  .btn {
+    width: 100%; padding: 15px 18px; border-radius: 12px; border: 0; font: inherit;
+    font-weight: 800; font-size: 16px; cursor: pointer; transition: transform .1s, opacity .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); padding: 10px 14px; font-size: 13px; }
+  .btn-warn { background: #b45309; color: #fff; padding: 11px 14px; font-size: 14px; }
+  .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions-bar > * { flex: 1; min-width: 120px; }
+
+  .qr-hint {
+    background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.35);
+    color: #bae6fd; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px;
+    display: none;
+  }
+  .qr-hint.on { display: block; }
+  pre#log {
+    margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+    color: var(--muted); white-space: pre-wrap; word-break: break-word; line-height: 1.45;
+  }
+  a.recover {
+    display: inline-block; margin-top: 8px; padding: 10px 14px; border-radius: 10px;
+    background: #1d4ed8; color: #fff; text-decoration: none; font-weight: 700; font-size: 13px;
+  }
+  details summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>ISL-Multi360</span>
+    <span id="roleBadge" class="role-badge">CENTER</span>
+  </div>
+  <span id="statusPill" class="status-pill">NOT PAIRED</span>
+</header>
+
+<main>
+  <div class="stage">
+    <video id="v" autoplay muted playsinline></video>
+    <div id="guide" class="guide on">
+      <svg viewBox="0 0 160 100" preserveAspectRatio="none">
+        <rect x="18" y="8" width="124" height="84" rx="6" fill="none" stroke="rgba(56,189,248,0.55)" stroke-width="0.7" stroke-dasharray="3 2"/>
+        <circle cx="80" cy="24" r="9" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="0.7"/>
+        <path d="M52 54 Q80 38 108 54" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="0.7"/>
+        <line x1="80" y1="8" x2="80" y2="92" stroke="rgba(255,255,255,0.18)" stroke-width="0.4"/>
+      </svg>
+    </div>
+    <div class="overlay-banner">
+      <span id="trackChip" class="chip">Camera idle</span>
+      <span id="rttChip" class="chip">RTT —</span>
+    </div>
+    <div id="countdownBig" class="countdown-big">3</div>
+  </div>
+
+  <div class="card">
+    <div id="qrHint" class="qr-hint">
+      QR Pairing loaded! Tap the green button below to activate camera and pair automatically.
+    </div>
+
+    <details id="cfgDetails" open>
+      <summary>Connection & Camera Settings</summary>
+      <div style="margin-bottom:10px">
+        <label>Session Token</label>
+        <input id="token" placeholder="Auto-filled from QR code" type="password">
+      </div>
+      <div class="row">
+        <div>
+          <label>Camera Role</label>
+          <select id="role">
+            <option value="left">Left (-60° to -90°)</option>
+            <option value="center" selected>Center (0° Front)</option>
+            <option value="right">Right (+60° to +90°)</option>
+          </select>
+        </div>
+        <div>
+          <label>Target FPS</label>
+          <select id="fps">
+            <option value="60" selected>60 FPS</option>
+            <option value="120">120 FPS</option>
+            <option value="30">30 FPS</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <button id="connect" class="btn btn-primary">Tap to Enable Camera &amp; Pair</button>
+
+    <div class="actions-bar" style="margin-top:10px">
+      <button id="toggleGuide" class="btn btn-secondary">Framing Guide: ON</button>
+      <button id="retry" class="btn btn-warn" style="display:none">Retry Pending Upload</button>
+    </div>
+    <div id="download"></div>
+  </div>
+
+  <div class="card">
+    <label style="margin-bottom:6px">Device Telemetry</label>
+    <pre id="log">Ready. Scan QR code from Dashboard or enter Session Token above.</pre>
+  </div>
+</main>
+
+<script>
+const $ = x => document.getElementById(x);
+const client = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+const v = $('v');
+let stream, recorder, take, chunks = [], timing, offset = 0, pending = null, scheduled = null, lastCmd = '', busy = false, wake, role, key, rtt = 0, recStartAt = 0;
+const epoch = () => performance.timeOrigin + performance.now();
+
+// Auto-fill from QR URL (?token=...&role=...&fps=...)
+const qp = new URLSearchParams(location.search);
+if (qp.get('role') && ['left', 'center', 'right'].includes(qp.get('role'))) {
+  $('role').value = qp.get('role');
+}
+if (qp.get('fps') && ['30', '60', '120'].includes(qp.get('fps'))) {
+  $('fps').value = qp.get('fps');
+}
+if (qp.get('token')) {
+  $('token').value = qp.get('token');
+  $('qrHint').classList.add('on');
+  $('cfgDetails').open = false;
+  $('connect').textContent = `Tap to Start ${$('role').value.toUpperCase()} Camera (${$('fps').value} FPS)`;
+}
+$('roleBadge').textContent = $('role').value.toUpperCase();
+$('role').onchange = () => {
+  $('roleBadge').textContent = $('role').value.toUpperCase();
+};
+
+$('toggleGuide').onclick = () => {
+  const on = $('guide').classList.toggle('on');
+  $('toggleGuide').textContent = 'Framing Guide: ' + (on ? 'ON' : 'OFF');
+};
+
+function setPill(text, cls = '') {
+  const p = $('statusPill');
+  p.textContent = text;
+  p.className = 'status-pill ' + cls;
+}
+
+function msg(x) { $('log').textContent = x; }
+
+async function api(p, method = 'GET', data) {
+  let h = { 'x-token': key || $('token').value };
+  if (data && !(data instanceof Blob)) {
+    h['Content-Type'] = 'application/json';
+    data = JSON.stringify(data);
+  }
+  let r = await fetch(p, { method, headers: h, body: data });
+  if (!r.ok) throw Error(await r.text());
+  return r.json();
+}
+
+async function sync() {
+  let best = Infinity;
+  for (let i = 0; i < 4; i++) {
+    let a = epoch(), r = await api('/api/clock'), b = epoch();
+    if (b - a < best) { best = b - a; offset = r.ms - (a + b) / 2; }
+  }
+  $('rttChip').textContent = `RTT ${best.toFixed(0)} ms`;
+  return best;
+}
+
+$('connect').onclick = async () => {
+  try {
+    if (stream) throw Error('Reload page to switch role');
+    key = $('token').value.trim();
+    if (!key) throw Error('Session token is required — scan QR code from dashboard');
+    role = $('role').value;
+    $('roleBadge').textContent = role.toUpperCase();
+    if (!navigator.mediaDevices) throw Error('Camera requires trusted HTTPS. Install rootCA.pem from dashboard.');
+
+    setPill('STARTING CAMERA...', 'warn');
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: +$('fps').value }
+      }
+    });
+    v.srcObject = stream;
+    await v.play();
+    rtt = await sync();
+    try { wake = await navigator.wakeLock.request('screen'); } catch {}
+
+    $('connect').disabled = true;
+    $('connect').textContent = `✓ PAIRED AS ${role.toUpperCase()} CAMERA`;
+    $('role').disabled = true;
+    $('token').disabled = true;
+    $('fps').disabled = true;
+    $('qrHint').classList.remove('on');
+    $('cfgDetails').open = false;
+
+    const st = stream.getVideoTracks()[0].getSettings();
+    $('trackChip').textContent = `${st.width || '?'}×${st.height || '?'} @ ${Math.round(st.frameRate || 0)} FPS`;
+    setPill('READY', 'ready');
+
+    loop();
+    setInterval(loop, 400);
+    setInterval(() => { if (!recorder && !pending) sync().then(x => rtt = x).catch(() => {}); }, 15000);
+    preview();
+  } catch (e) {
+    setPill('ERROR', 'warn');
+    msg(e.message);
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  }
+};
+
+function updateCountdown(targetMs) {
+  const tick = () => {
+    const rem = targetMs - (epoch() + offset);
+    if (rem > 100 && !recorder) {
+      $('countdownBig').textContent = Math.ceil(rem / 1000);
+      $('countdownBig').classList.add('on');
+      requestAnimationFrame(tick);
+    } else {
+      $('countdownBig').classList.remove('on');
+    }
+  };
+  tick();
+}
+
+async function loop() {
+  if (busy) return;
+  busy = true;
+  try {
+    const track = stream.getVideoTracks()[0];
+    let r = await api('/api/phone/' + role + '/heartbeat', 'POST', {
+      client,
+      ready: !pending && track.readyState === 'live' && !document.hidden,
+      track: track.getSettings(),
+      rtt_ms: rtt,
+      offset_ms: offset
+    });
+    let c = r.command, id = c.join('|');
+    if (id !== lastCmd) {
+      lastCmd = id;
+      if (c[0] === 'start' && !recorder && !pending) {
+        take = c[1];
+        const targetMs = +c[2];
+        const waitMs = Math.max(0, targetMs - epoch() - offset);
+        setPill('STARTING...', 'warn');
+        updateCountdown(targetMs);
+        scheduled = setTimeout(() => start(c), waitMs);
+      }
+      if (c[0] === 'stop' && take === c[1]) {
+        setTimeout(() => {
+          if (recorder && recorder.state === 'recording') {
+            recorder.stop();
+          } else if (!recorder) {
+            clearTimeout(scheduled);
+            $('countdownBig').classList.remove('on');
+            api('/api/upload/' + take + '/' + role + '/finish', 'POST', { ok: false, detail: 'Start missed' }).catch(() => {});
+          }
+        }, Math.max(0, +c[2] - epoch() - offset));
+      }
+      if (c[0] === 'idle' && recorder?.state === 'recording') recorder.stop();
+    }
+    if (recorder && recorder.state === 'recording') {
+      const sec = Math.max(0, Math.floor((epoch() - recStartAt) / 1000));
+      setPill(`● REC ${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, 'rec');
+    } else if (!pending) {
+      setPill('READY', 'ready');
+      const st = track.getSettings();
+      msg(`Paired: ${role.toUpperCase()} | ${st.width}×${st.height} @ ${st.frameRate} FPS\nClock RTT: ${rtt.toFixed(1)} ms | Offset: ${offset.toFixed(1)} ms\nKeep screen awake and foregrounded.`);
+    }
+  } catch (e) {
+    setPill('RECONNECTING', 'warn');
+    msg(e.message);
+  } finally {
+    busy = false;
+  }
+}
+
+function start(c) {
+  try {
+    $('countdownBig').classList.remove('on');
+    let mime = ['video/webm;codecs=vp8', 'video/mp4', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
+    recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 16000000 });
+    chunks = [];
+    recStartAt = epoch();
+    document.body.classList.add('recording');
+    timing = {
+      scheduled_server_ms: +c[2],
+      start_call_phone_ms: recStartAt,
+      offset_ms: offset,
+      rtt_ms: rtt,
+      track: stream.getVideoTracks()[0].getSettings(),
+      preview_frames: [],
+      timestamp_note: 'Preview presentation timing, not guaranteed encoded-frame timestamps'
+    };
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.onerror = e => { timing.error = String(e.error || e); };
+    recorder.onstop = () => {
+      document.body.classList.remove('recording');
+      timing.stop_event_phone_ms = epoch();
+      let blob = new Blob(chunks, { type: recorder.mimeType });
+      pending = { take, blob, timing, ext: recorder.mimeType.includes('mp4') ? 'mp4' : 'webm' };
+      recorder = null;
+      let a = document.createElement('a');
+      a.className = 'recover';
+      a.href = URL.createObjectURL(blob);
+      a.download = take + '_' + role + '.' + pending.ext;
+      a.textContent = `Save Local Recovery Video (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
+      $('download').replaceChildren(a);
+      send();
+    };
+    recorder.start(500);
+    setPill('● REC 00:00', 'rec');
+    msg('RECORDING take ' + take);
+    if (v.requestVideoFrameCallback) {
+      const f = (n, m) => {
+        if (recorder?.state === 'recording') {
+          timing.preview_frames.push([epoch(), m.mediaTime, m.presentedFrames]);
+          v.requestVideoFrameCallback(f);
+        }
+      };
+      v.requestVideoFrameCallback(f);
+    }
+  } catch (e) {
+    document.body.classList.remove('recording');
+    msg(e.message);
+    api('/api/upload/' + c[1] + '/' + role + '/finish', 'POST', { ok: false, detail: e.message }).catch(() => {});
+  }
+}
+
+let sending = false;
+async function send() {
+  if (!pending || sending) return;
+  sending = true;
+  setPill('UPLOADING...', 'warn');
+  $('retry').style.display = 'none';
+  try {
+    let p = pending, base = '/api/upload/' + p.take + '/' + role;
+    msg(`Uploading ${(p.blob.size / (1024 * 1024)).toFixed(2)} MB to server...`);
+    await api(base + '/video.' + p.ext, 'PUT', p.blob);
+    await api(base + '/timing.json', 'PUT', new Blob([JSON.stringify(p.timing)], { type: 'application/json' }));
+    await api(base + '/finish', 'POST', { ok: p.blob.size > 0 && !p.timing.error });
+    pending = null;
+    setPill('UPLOADED ✓', 'ready');
+    msg('Upload verified by server ✓ — Ready for next recording.');
+  } catch (e) {
+    setPill('UPLOAD FAILED', 'warn');
+    $('retry').style.display = 'block';
+    msg('UPLOAD FAILED: ' + e.message + '\nTap "Retry Pending Upload" or save local recovery video.');
+  } finally {
+    sending = false;
+  }
+}
+$('retry').onclick = send;
+
+const canvas = document.createElement('canvas');
+canvas.width = 320;
+canvas.height = 180;
+async function preview() {
+  try {
+    if (v.readyState >= 2) {
+      canvas.getContext('2d').drawImage(v, 0, 0, 320, 180);
+      let b = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.65));
+      await api('/api/phone/' + role + '/preview', 'PUT', b);
+    }
+  } catch {}
+  setTimeout(preview, 450);
+}
+</script>
+</body>
+</html>

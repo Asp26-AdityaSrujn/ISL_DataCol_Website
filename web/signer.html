@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISL-Multi360 · Signer Prompt Display</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #060b16; color: #f8fafc; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background .25s ease;
+  }
+  body.countdown { background: #1e1b0a; }
+  body.recording { background: #260a10; box-shadow: inset 0 0 0 14px #ef4444; }
+  body.saved { background: #06211a; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 32px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .meta-pills { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill {
+    padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 16px;
+    background: rgba(255,255,255,.09); color: #cbd5e1; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .pill.accent { background: rgba(56,189,248,.2); color: #7dd3fc; }
+
+  main {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 32px;
+  }
+  .status-banner {
+    font-size: clamp(22px, 3vw, 36px); font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; padding: 10px 26px; border-radius: 999px;
+    margin-bottom: 28px; background: rgba(255,255,255,.08); color: #94a3b8;
+  }
+  body.countdown .status-banner { background: #ca8a04; color: #fff; }
+  body.recording .status-banner { background: #dc2626; color: #fff; animation: pulse 1s infinite; }
+  body.saved .status-banner { background: #059669; color: #fff; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
+
+  .gloss {
+    font-size: clamp(48px, 9vw, 130px); font-weight: 900; line-height: 1.08;
+    letter-spacing: -0.02em; max-width: 92vw; word-wrap: break-word;
+  }
+  .sub {
+    margin-top: 22px; font-size: clamp(20px, 2.6vw, 34px); color: #94a3b8; font-weight: 600;
+  }
+  .timer {
+    margin-top: 24px; font-size: clamp(42px, 7vw, 96px); font-weight: 900;
+    font-variant-numeric: tabular-nums; color: #fde047; min-height: 1.1em;
+  }
+  footer {
+    padding: 16px 32px; display: flex; justify-content: space-between; align-items: center;
+    color: #64748b; font-size: 14px; border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .login {
+    position: fixed; inset: 0; background: rgba(6,11,22,.94);
+    display: none; align-items: center; justify-content: center; z-index: 20;
+  }
+  .login.on { display: flex; }
+  .login-box {
+    background: #111b2e; border: 1px solid #233350; padding: 28px; border-radius: 16px; width: 340px;
+  }
+  input, button {
+    width: 100%; padding: 12px; border-radius: 10px; font: inherit; margin-top: 10px;
+  }
+  input { background: #070d19; border: 1px solid #334155; color: #fff; }
+  button { background: #0ea5e9; border: 0; color: #fff; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="login" class="login">
+  <div class="login-box">
+    <h2 style="margin:0 0 8px">Signer Prompt Screen</h2>
+    <p style="margin:0;color:#94a3b8;font-size:14px">Enter session token or open via the Signer QR code.</p>
+    <input id="tok" type="password" placeholder="Session token">
+    <button id="go">Connect</button>
+  </div>
+</div>
+
+<header>
+  <div class="meta-pills">
+    <span id="pId" class="pill accent">P001</span>
+    <span id="rep" class="pill">REP 1</span>
+    <span id="posture" class="pill">STANDING</span>
+    <span id="cond" class="pill">NORMAL</span>
+  </div>
+  <span style="color:#64748b;font-weight:700">ISL-Multi360 Signer View</span>
+</header>
+
+<main>
+  <div id="banner" class="status-banner">GET READY</div>
+  <div id="gloss" class="gloss">HELLO</div>
+  <div id="sub" class="sub">Wait for countdown, then perform naturally</div>
+  <div id="timer" class="timer"></div>
+</main>
+
+<footer>
+  <span id="mode">ISOLATED SIGN</span>
+  <span>Synced live with Studio Operator</span>
+</footer>
+
+<script>
+const $ = x => document.getElementById(x);
+const qp = new URLSearchParams(location.search);
+let token = qp.get('token') || sessionStorage.getItem('isl_token') || '';
+if (token) sessionStorage.setItem('isl_token', token);
+else $('login').classList.add('on');
+
+$('go').onclick = () => {
+  token = $('tok').value.trim();
+  if (!token) return;
+  sessionStorage.setItem('isl_token', token);
+  $('login').classList.remove('on');
+  poll();
+};
+
+let clockOffset = 0;
+async function poll() {
+  if (!token) return;
+  try {
+    const r = await fetch('/api/signer', { headers: { 'x-token': token } });
+    if (r.status === 401) { $('login').classList.add('on'); return; }
+    const d = await r.json();
+    clockOffset = d.server_ms - Date.now();
+    const p = d.prompt || {};
+    const a = d.active;
+    const src = a || p;
+    $('pId').textContent = src.participant || 'P001';
+    $('rep').textContent = 'REP ' + (src.repetition || 1);
+    $('posture').textContent = (src.posture || 'standing').toUpperCase();
+    $('cond').textContent = (src.condition || 'normal').replace('_', ' ').toUpperCase();
+    $('mode').textContent = (src.mode === 'continuous' ? 'CONTINUOUS SENTENCE' : 'ISOLATED SIGN');
+    $('gloss').textContent = src.gloss || '—';
+
+    const nowMs = Date.now() + clockOffset;
+    if (a && a.status === 'recording') {
+      if (nowMs < a.start_ms) {
+        document.body.className = 'countdown';
+        $('banner').textContent = 'GET READY';
+        $('timer').textContent = Math.ceil((a.start_ms - nowMs) / 1000);
+        $('sub').textContent = 'Hands in resting position...';
+      } else {
+        document.body.className = 'recording';
+        $('banner').textContent = '● SIGN NOW';
+        const sec = Math.max(0, Math.floor((nowMs - a.start_ms) / 1000));
+        $('timer').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        $('sub').textContent = 'Perform naturally and pause at the end';
+      }
+    } else if (a && a.status === 'finalizing') {
+      document.body.className = 'saved';
+      $('banner').textContent = '✓ SAVING TAKE';
+      $('timer').textContent = '';
+      $('sub').textContent = 'Relax while files upload...';
+    } else {
+      document.body.className = '';
+      $('banner').textContent = 'STANDBY — NEXT PROMPT';
+      $('timer').textContent = '';
+      $('sub').textContent = p.message || 'Wait for countdown, then perform naturally';
+    }
+  } catch {}
+}
+setInterval(poll, 350);
+poll();
+</script>
+</body>
+</html>

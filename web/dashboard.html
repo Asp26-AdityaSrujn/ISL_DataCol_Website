@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISL-Multi360 Studio · Multimodal Acquisition</title>
+<style>
+  :root {
+    --bg: #070d19; --panel: #0f172a; --card: #131f35; --card2: #182640;
+    --border: #243554; --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #38bdf8; --accent2: #818cf8;
+    --ok: #10b981; --warn: #f59e0b; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #112240 0%, var(--bg) 52%);
+    color: var(--text); min-height: 100vh;
+  }
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 22px; background: rgba(11, 18, 34, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #04101f;
+  }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: .01em; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; }
+
+  .tabs { display: flex; gap: 6px; background: #091122; padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+  .tab {
+    border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 9px;
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .15s;
+  }
+  .tab.active { background: #1d3254; color: #fff; }
+
+  .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: #16233b; border: 1px solid var(--border); color: var(--text);
+  }
+  .pill.ok { background: rgba(16,185,129,.16); border-color: rgba(16,185,129,.4); color: #34d399; }
+  .pill.warn { background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.4); color: #fbbf24; }
+  .pill.bad { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.4); color: #f87171; }
+  .pill.accent { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.4); color: #7dd3fc; }
+
+  /* Buttons & inputs */
+  button {
+    font: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--border);
+    background: #1b2c49; color: var(--text); padding: 8px 13px; font-weight: 700; font-size: 13px;
+    transition: background .15s, transform .08s, opacity .15s;
+  }
+  button:hover:not(:disabled) { background: #24395c; }
+  button:active:not(:disabled) { transform: scale(.98); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: 0; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #0ea5e9, #3b82f6); }
+  .btn-rec {
+    background: linear-gradient(135deg, #10b981, #059669); border: 0; color: #fff;
+    padding: 14px 18px; font-size: 15px; font-weight: 800; width: 100%;
+  }
+  .btn-stop {
+    background: linear-gradient(135deg, #ef4444, #b91c1c); border: 0; color: #fff;
+    padding: 14px 18px; font-size: 15px; font-weight: 800; width: 100%;
+  }
+  .btn-ok { background: #059669; border: 0; color: #fff; }
+  .btn-warn { background: #b45309; border: 0; color: #fff; }
+  .btn-bad { background: #b91c1c; border: 0; color: #fff; }
+  .btn-ghost { background: transparent; border-color: var(--border); }
+
+  input, select, textarea {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: #091224; color: var(--text); font: inherit; font-size: 13.5px;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  label.fld { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* Layout */
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 16px 20px 36px; }
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+  }
+  .kpi span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .kpi strong { font-size: 22px; font-weight: 900; display: block; margin-top: 2px; }
+
+  .studio-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(350px, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1060px) { .studio-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+  }
+  .panel-title {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;
+  }
+  .panel-title h2 { margin: 0; font-size: 15px; font-weight: 800; }
+
+  /* Sensor Feeds Grid */
+  .feeds-phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+  .feeds-sensors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 780px) { .feeds-phones, .feeds-sensors { grid-template-columns: repeat(2, 1fr); } }
+
+  .feed-card {
+    background: #081020; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .feed-card.online { border-color: rgba(16,185,129,.45); }
+  .feed-hdr {
+    display: flex; justify-content: space-between; align-items: center; padding: 7px 10px;
+    background: rgba(255,255,255,.03); border-bottom: 1px solid rgba(255,255,255,.06); font-size: 11.5px; font-weight: 800;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; background: var(--bad); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .feed-body {
+    position: relative; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
+    background: #050a14; overflow: hidden;
+  }
+  .feed-body img.live { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .feed-body img.live.show { display: block; }
+  .feed-qr {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px; text-align: center; gap: 6px; width: 100%; height: 100%;
+  }
+  .feed-qr img {
+    width: 112px; height: 112px; border-radius: 8px; background: #fff; padding: 5px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.45);
+  }
+  .feed-qr small { color: var(--muted); font-size: 11px; line-height: 1.25; }
+  .feed-foot {
+    padding: 5px 10px; font-size: 11px; color: var(--muted); border-top: 1px solid rgba(255,255,255,.05);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Control Deck */
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+    background: #081020; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px;
+  }
+  .mode-btn {
+    border: 0; background: transparent; color: var(--muted); padding: 9px 10px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 800; text-align: center;
+  }
+  .mode-btn.active.full { background: #1d4ed8; color: #fff; }
+  .mode-btn.active.test { background: #0f766e; color: #fff; }
+  .mode-banner {
+    padding: 8px 11px; border-radius: 9px; font-size: 12px; margin-bottom: 12px;
+    background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); color: #a7f3d0; display: none;
+  }
+  .mode-banner.on { display: block; }
+
+  .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .gloss-row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 10px; }
+  .gloss-row select { flex: 1; }
+  .cond-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .cond-pill {
+    padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: #0c172b; border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+  }
+  .cond-pill.active { background: rgba(56,189,248,.22); border-color: var(--accent); color: #e0f2fe; }
+
+  .role-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .role-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px;
+    background: #0c172b; border: 1px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .role-chip input { width: auto; margin: 0; }
+  .role-chip.on { border-color: rgba(16,185,129,.55); color: #d1fae5; }
+
+  .rec-status {
+    margin: 12px 0; padding: 12px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 15px;
+    background: #091224; border: 1px solid var(--border);
+  }
+  .rec-status.counting { background: rgba(245,158,11,.2); border-color: var(--warn); color: #fde047; font-size: 20px; }
+  .rec-status.recording { background: rgba(239,68,68,.22); border-color: var(--bad); color: #fca5a5; font-size: 18px; }
+  .rec-status.finalizing { background: rgba(56,189,248,.18); border-color: var(--accent); color: #7dd3fc; }
+
+  .rec-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+  .err-box { color: #fca5a5; font-size: 12.5px; margin-top: 8px; min-height: 16px; font-weight: 600; }
+
+  details.adv { margin: 10px 0; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: #0a1326; }
+  details.adv summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+  /* Review Tab */
+  .review-layout { display: grid; grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .review-layout { grid-template-columns: 1fr; } }
+  .take-list { max-height: 74vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .take-item {
+    padding: 11px 12px; border-radius: 11px; background: #0a1326; border: 1px solid var(--border);
+    cursor: pointer; transition: .12s;
+  }
+  .take-item:hover, .take-item.selected { border-color: var(--accent); background: #12213d; }
+  .take-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 13.5px; }
+  .take-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .badge { padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 10.5px; text-transform: uppercase; background: #1e293b; color: #cbd5e1; }
+  .badge.approved_pilot { background: rgba(16,185,129,.22); color: #34d399; }
+  .badge.test_saved { background: rgba(56,189,248,.22); color: #7dd3fc; }
+  .badge.review { background: rgba(245,158,11,.22); color: #fbbf24; }
+  .badge.rejected, .badge.incomplete { background: rgba(239,68,68,.22); color: #f87171; }
+  .badge.retake { background: rgba(168,85,247,.22); color: #d8b4fe; }
+  .badge.tier-full { background: rgba(16,185,129,.16); color: #6ee7b7; }
+  .badge.tier-test { background: rgba(245,158,11,.18); color: #fcd34d; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+  .metric { background: #0a1326; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+  .metric small { color: var(--muted); font-size: 11px; display: block; }
+  .metric strong { font-size: 15px; display: block; margin-top: 2px; }
+
+  .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+  .media-box { background: #081020; border: 1px solid var(--border); border-radius: 11px; padding: 8px; }
+  .media-box p { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: #cbd5e1; }
+  .media-box video, .media-box img { width: 100%; max-height: 240px; object-fit: contain; border-radius: 6px; background: #000; }
+
+  .files-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .file-link {
+    display: inline-block; padding: 5px 9px; border-radius: 7px; font-size: 11.5px;
+    background: #10203a; border: 1px solid var(--border); color: #93c5fd; text-decoration: none;
+  }
+  .file-link:hover { background: #1a3054; }
+
+  /* QR Hub Tab */
+  .qr-hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+  .qr-card {
+    background: #0a1326; border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center;
+  }
+  .qr-card h3 { margin: 0 0 4px; font-size: 15px; }
+  .qr-card p { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .qr-card img { width: 196px; height: 196px; background: #fff; padding: 8px; border-radius: 12px; }
+  .qr-url {
+    margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: 11px;
+    color: #93c5fd; word-break: break-all; background: #070d19; padding: 6px 8px; border-radius: 8px;
+  }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(4,9,20,.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+  }
+  .modal-bg.on { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px; width: 100%; max-width: 480px; box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 18px; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Token Login Modal -->
+<div id="loginModal" class="modal-bg">
+  <div class="modal">
+    <h2>Connect to ISL-Multi360 Studio</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 12px">
+      Paste the Session Token printed in your server PowerShell terminal (or open the auto-login URL printed on startup).
+    </p>
+    <label class="fld">Session Token</label>
+    <input id="tokenInput" type="password" placeholder="e.g. 9f4c2a8b7e1d6035">
+    <p id="loginErr" class="err-box"></p>
+    <button id="loginBtn" class="btn-primary" style="width:100%;padding:12px">Connect Studio</button>
+  </div>
+</div>
+
+<!-- Gloss Manager Modal -->
+<div id="glossModal" class="modal-bg">
+  <div class="modal" style="max-width:560px">
+    <h2>Manage Vocabulary / Gloss Queue</h2>
+    <p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">
+      Enter one gloss or sentence per line. Format: <code>ID | LABEL | isolated/continuous</code> (or just one word per line).
+    </p>
+    <textarea id="glossBulk" rows="12" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button id="glossCancel" class="btn-ghost">Cancel</button>
+      <button id="glossSave" class="btn-primary">Save Vocabulary</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo">360</div>
+    <div>
+      <h1>ISL-Multi360 Studio</h1>
+      <small>Multimodal RGB · Depth · IR · 2D/3D Pose · Leap 3D Hands</small>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="capture">1. Studio Capture</button>
+    <button class="tab" data-tab="review">2. Review &amp; Pose</button>
+    <button class="tab" data-tab="qr">3. QR Pairing &amp; Setup</button>
+  </div>
+
+  <div class="hdr-right">
+    <span id="onlinePill" class="pill warn">0 / 5 Online</span>
+    <span id="diskPill" class="pill">— GB free</span>
+    <button id="openSignerBtn" class="btn-ghost" title="Open Signer Prompt Screen in new window">Signer View ↗</button>
+    <button id="exportCsvBtn" class="btn-primary">Export CSV</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- KPI Strip -->
+  <div class="kpi-strip">
+    <div class="kpi"><span>Total Takes</span><strong id="kTotal">0</strong></div>
+    <div class="kpi"><span>Approved</span><strong id="kApproved" style="color:#34d399">0</strong></div>
+    <div class="kpi"><span>Full 5/5 Multimodal</span><strong id="kFull" style="color:#7dd3fc">0</strong></div>
+    <div class="kpi"><span>Partial / Test</span><strong id="kPartial" style="color:#fbbf24">0</strong></div>
+    <div class="kpi"><span>Signers</span><strong id="kSigners">0</strong></div>
+    <div class="kpi"><span>Glosses Covered</span><strong id="kGlosses">0</strong></div>
+  </div>
+
+  <!-- TAB 1: CAPTURE -->
+  <div id="tab-capture" class="tab-pane active">
+    <div class="studio-grid">
+      <!-- Left: Sensor Wall -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Live Sensor Wall</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;color:var(--muted)">Phone LAN IP:</span>
+            <select id="lanIpQuick" style="width:auto;padding:5px 9px;font-size:12px"></select>
+            <button id="goQrBtn" style="padding:5px 10px;font-size:12px">All QR Codes</button>
+          </div>
+        </div>
+
+        <!-- 3 Phone Slots (auto-show QR when offline!) -->
+        <div class="feeds-phones">
+          <div id="card_left" class="feed-card">
+            <div class="feed-hdr"><span><i id="dot_left" class="dot"></i>LEFT RGB</span><span id="st_left">OFFLINE</span></div>
+            <div class="feed-body">
+              <img id="feed_left" class="live" alt="Left RGB">
+              <div id="qrbox_left" class="feed-qr">
+                <img id="qrimg_left" alt="Left Phone QR">
+                <small>Scan with <b>Left</b> phone<br>Auto-fills token &amp; role</small>
+              </div>
+            </div>
+            <div id="foot_left" class="feed-foot">Waiting for Left phone...</div>
+          </div>
+
+          <div id="card_center" class="feed-card">
+            <div class="feed-hdr"><span><i id="dot_center" class="dot"></i>CENTER RGB</span><span id="st_center">OFFLINE</span></div>
+            <div class="feed-body">
+              <img id="feed_center" class="live" alt="Center RGB">
+              <div id="qrbox_center" class="feed-qr">
+                <img id="qrimg_center" alt="Center Phone QR">
+                <small>Scan with <b>Center</b> phone<br>Auto-fills token &amp; role</small>
+              </div>
+            </div>
+            <div id="foot_center" class="feed-foot">Waiting for Center phone...</div>
+          </div>
+
+          <div id="card_right" class="feed-card">
+            <div class="feed-hdr"><span><i id="dot_right" class="dot"></i>RIGHT RGB</span><span id="st_right">OFFLINE</span></div>
+            <div class="feed-body">
+              <img id="feed_right" class="live" alt="Right RGB">
+              <div id="qrbox_right" class="feed-qr">
+                <img id="qrimg_right" alt="Right Phone QR">
+                <small>Scan with <b>Right</b> phone<br>Auto-fills token &amp; role</small>
+              </div>
+            </div>
+            <div id="foot_right" class="feed-foot">Waiting for Right phone...</div>
+          </div>
+        </div>
+
+        <!-- 4 Sensor Feeds (Kinect Depth/IR/BodyIndex + Leap Hands) -->
+        <div class="feeds-sensors">
+          <div id="card_depth" class="feed-card">
+            <div class="feed-hdr"><span><i id="dot_depth" class="dot"></i>DEPTH 16-bit</span><span id="st_depth">OFFLINE</span></div>
+            <div class="feed-body">
+              <img id="sensor_depth" class="live" alt="Kinect Depth">
+              <div id="off_depth" class="feed-qr"><small>Kinect V2 Depth<br>512×424 @ 30 FPS</small></div>
+            </div>
+          </div>
+          <div id="card_ir" class="feed-card">
+            <div class="feed-hdr"><span><i id="dot_ir" class="dot"></i>INFRARED 16-bit</span><span id="st_ir">OFFLINE</span></div>
+            <div class="feed-body">
+              <img id="sensor_ir" class="live" alt="Kinect IR">
+              <div id="off_ir" class="feed-qr"><small>Kinect V2 IR<br>512×424 @ 30 FPS</small></div>
+            </div>
+          </div>
+          <div id="card_body_index" class="feed-card">
+            <div class="feed-hdr"><span><i id="dot_body_index" class="dot"></i>BODY INDEX</span><span id="st_body_index">OFFLINE</span></div>
+            <div class="feed-body">
+              <img id="sensor_body_index" class="live" alt="Kinect Body Index">
+              <div id="off_body_index" class="feed-qr"><small>Kinect Segmentation<br>+ 2D/3D Skeleton</small></div>
+            </div>
+          </div>
+          <div id="card_leap" class="feed-card">
+            <div class="feed-hdr"><span><i id="dot_leap" class="dot"></i>LEAP 3D HANDS</span><span id="st_leap">OFFLINE</span></div>
+            <div class="feed-body">
+              <img id="sensor_leap" class="live" alt="Leap 3D Hands">
+              <div id="off_leap" class="feed-qr"><small>Ultraleap 3D Hands<br>Native + 21-Joint CSV</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Guided Control Deck -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Recording Deck</h2>
+          <button id="manageGlossBtn" style="padding:5px 10px;font-size:12px">Edit Gloss List</button>
+        </div>
+
+        <!-- Mode Switcher (Concern 1) -->
+        <div class="mode-switch">
+          <button id="modeTestBtn" class="mode-btn active test">Test / Partial Mode</button>
+          <button id="modeFullBtn" class="mode-btn full">Full Dataset (5/5)</button>
+        </div>
+        <div id="testBanner" class="mode-banner on">
+          <b>Test / Partial Mode active:</b> Records &amp; saves using whichever devices are currently READY (offline devices are auto-skipped). Tagged <code>partial_test</code> so official data stays clean.
+        </div>
+
+        <!-- Gloss Queue -->
+        <label class="fld">Gloss / Sentence Prompt</label>
+        <div class="gloss-row">
+          <button id="prevGloss" title="Previous gloss" style="padding:8px 11px">◀</button>
+          <select id="glossSelect"></select>
+          <button id="nextGloss" title="Next gloss" style="padding:8px 11px">▶</button>
+        </div>
+        <div style="margin-bottom:10px">
+          <input id="gloss" placeholder="Or type custom gloss / sentence...">
+        </div>
+
+        <div class="form-2">
+          <div>
+            <label class="fld">Participant ID</label>
+            <input id="participant" value="P001" placeholder="P001">
+          </div>
+          <div>
+            <label class="fld">Repetition</label>
+            <input id="repetition" type="number" min="1" max="100" value="1">
+          </div>
+        </div>
+
+        <div class="form-2">
+          <div>
+            <label class="fld">Capture Type</label>
+            <select id="mode">
+              <option value="isolated">Isolated Gloss</option>
+              <option value="continuous">Continuous Sentence</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld">Posture</label>
+            <select id="posture">
+              <option value="standing">Standing</option>
+              <option value="seated">Seated</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="fld">Condition (Adverse Benchmark)</label>
+        <div id="condPills" class="cond-pills"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <label class="fld" style="margin:0">Active Devices</label>
+          <button id="selectOnlineBtn" style="padding:3px 9px;font-size:11px">Select Online Only</button>
+        </div>
+        <div id="roleChips" class="role-chips"></div>
+
+        <details class="adv">
+          <summary>Advanced Metadata (Height, Lux, Calibration, Notes)</summary>
+          <div class="form-2" style="margin-top:8px">
+            <div><label class="fld">Height (cm)</label><input id="height" type="number" placeholder="170"></div>
+            <div><label class="fld">Illuminance (lux)</label><input id="lux" type="number" placeholder="350"></div>
+          </div>
+          <div class="form-2">
+            <div><label class="fld">Calibration ID</label><input id="calibration" value="uncalibrated"></div>
+            <div><label class="fld">Lead-in Countdown (s)</label><input id="leadIn" type="number" min="1" max="10" step="0.5" value="2.5"></div>
+          </div>
+          <div><label class="fld">Notes / Clothing / Background</label><input id="notes" placeholder="Optional session notes"></div>
+        </details>
+
+        <div id="checkBlock" style="display:flex;flex-direction:column;gap:5px;margin:8px 0;font-size:12.5px">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer">
+            <input type="checkbox" id="consent" style="width:auto"> Participant informed consent recorded
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer">
+            <input type="checkbox" id="placement" style="width:auto"> Signing space &amp; previews checked
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--muted)">
+            <input type="checkbox" id="autoAdvance" checked style="width:auto"> Auto-advance Rep 1 → 2 → Next Gloss after save
+          </label>
+        </div>
+
+        <div id="recStatus" class="rec-status">IDLE · Ready to record</div>
+
+        <div class="rec-actions">
+          <button id="startBtn" class="btn-rec">● START RECORDING</button>
+          <button id="stopBtn" class="btn-stop" disabled>■ STOP &amp; SAVE</button>
+        </div>
+        <div id="errBox" class="err-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: REVIEW & POSE -->
+  <div id="tab-review" class="tab-pane">
+    <div class="review-layout">
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Recorded Takes</h2>
+          <button id="refreshTakes" style="padding:5px 10px;font-size:12px">Refresh</button>
+        </div>
+        <div class="form-2" style="margin-bottom:6px">
+          <input id="searchTakes" placeholder="Search signer / gloss...">
+          <select id="filterTakes">
+            <option value="all">All Takes</option>
+            <option value="full">Full 5/5 Only</option>
+            <option value="partial">Partial / Test Only</option>
+            <option value="review">Needs Review</option>
+            <option value="approved">Approved</option>
+          </select>
+        </div>
+        <div id="takeList" class="take-list"></div>
+      </div>
+
+      <div class="panel">
+        <div id="reviewPane">
+          <p style="color:var(--muted);text-align:center;padding:60px 20px">
+            Select a take on the left to inspect RGB videos, Depth/IR/Body Index previews, 2D+3D Pose skeleton overlays, Leap 3D hands, and measured FPS metrics.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: QR PAIRING & STUDENT SETUP -->
+  <div id="tab-qr" class="tab-pane">
+    <div class="panel">
+      <div class="panel-title">
+        <h2>Student Quick-Connect QR Hub</h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="font-size:12px;color:var(--muted)">Network Interface:</label>
+          <select id="lanIpHub" style="width:auto;min-width:210px"></select>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:0">
+        No typing URLs or session tokens needed! Scan the QR code for each camera role with the phone's camera app, open the link, and tap the green button.
+      </p>
+
+      <div class="qr-hub-grid">
+        <div class="qr-card">
+          <h3>LEFT Camera Phone</h3>
+          <p>Position: −60° to −90° · 60 FPS</p>
+          <img id="hubQr_left" alt="Left QR">
+          <div id="hubUrl_left" class="qr-url"></div>
+        </div>
+        <div class="qr-card">
+          <h3>CENTER Camera Phone</h3>
+          <p>Position: 0° Frontal · 60 FPS</p>
+          <img id="hubQr_center" alt="Center QR">
+          <div id="hubUrl_center" class="qr-url"></div>
+        </div>
+        <div class="qr-card">
+          <h3>RIGHT Camera Phone</h3>
+          <p>Position: +60° to +90° · 60 FPS</p>
+          <img id="hubQr_right" alt="Right QR">
+          <div id="hubUrl_right" class="qr-url"></div>
+        </div>
+        <div class="qr-card">
+          <h3>Signer Prompt Screen</h3>
+          <p>Scan with tablet or open on 2nd monitor</p>
+          <img id="hubQr_signer" alt="Signer QR">
+          <div id="hubUrl_signer" class="qr-url"></div>
+        </div>
+        <div class="qr-card" style="border-color:rgba(56,189,248,.45)">
+          <h3>First-Time Phone Setup (CA Cert)</h3>
+          <p>Scan once on any brand-new phone to download <code>rootCA.pem</code> for trusted HTTPS</p>
+          <img id="hubQr_ca" alt="CA Cert QR">
+          <div id="hubUrl_ca" class="qr-url"></div>
+          <p style="margin-top:8px;font-size:11.5px;text-align:left">
+            <b>Android:</b> Settings → Security → Encryption &amp; credentials → Install a certificate → CA certificate → pick downloaded file.<br>
+            <b>iOS:</b> Install profile → Settings → General → About → Certificate Trust Settings → Enable trust.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ROLES = ['left', 'center', 'right', 'kinect', 'leap'];
+const PHONES = ['left', 'center', 'right'];
+const COND_LABELS = {
+  normal: 'Normal', low_light: 'Low Light', backlight: 'Backlight', clutter: 'Clutter',
+  fast_signing: 'Fast Signing', standing: 'Standing', seated: 'Seated',
+  partial_occlusion: 'Occlusion', other: 'Other'
+};
+
+const qp = new URLSearchParams(location.search);
+let token = qp.get('token') || sessionStorage.getItem('isl_token') || '';
+if (qp.get('token')) {
+  sessionStorage.setItem('isl_token', token);
+  history.replaceState({}, '', location.pathname);
+}
+
+let testMode = true;
+let selectedCond = 'normal';
+let netInfo = { ips: [], scheme: location.protocol.replace(':', ''), port: location.port || '8000' };
+let activeLanIp = location.hostname;
+let glossItems = [];
+let lastState = null;
+let allTakes = [];
+let selectedTakeId = null;
+let lastActiveId = null;
+
+function authUrl(p) {
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+}
+
+async function api(p, method = 'GET', data) {
+  const r = await fetch(p, {
+    method,
+    headers: { 'x-token': token, 'Content-Type': 'application/json' },
+    body: data === undefined ? undefined : JSON.stringify(data)
+  });
+  if (r.status === 401) {
+    $('loginModal').classList.add('on');
+    throw Error('Session token invalid or missing');
+  }
+  if (!r.ok) {
+    let txt = await r.text();
+    try { txt = JSON.parse(txt).detail || txt; } catch {}
+    throw Error(txt);
+  }
+  return r.json();
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'review') loadTakes();
+    if (btn.dataset.tab === 'qr') refreshQrCodes();
+  };
+});
+$('goQrBtn').onclick = () => document.querySelector('.tab[data-tab="qr"]').click();
+
+// Mode Switcher
+function setCaptureMode(isTest) {
+  testMode = isTest;
+  $('modeTestBtn').classList.toggle('active', isTest);
+  $('modeFullBtn').classList.toggle('active', !isTest);
+  $('testBanner').classList.toggle('on', isTest);
+}
+$('modeTestBtn').onclick = () => setCaptureMode(true);
+$('modeFullBtn').onclick = () => setCaptureMode(false);
+
+// Build role checkboxes & condition pills
+ROLES.forEach(r => {
+  const lbl = document.createElement('label');
+  lbl.className = 'role-chip';
+  lbl.id = 'chip_' + r;
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = true;
+  cb.id = 'role_' + r;
+  lbl.append(cb, document.createTextNode(r.toUpperCase()));
+  $('roleChips').append(lbl);
+});
+
+Object.entries(COND_LABELS).forEach(([k, label]) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'cond-pill' + (k === 'normal' ? ' active' : '');
+  b.textContent = label;
+  b.dataset.cond = k;
+  b.onclick = () => {
+    selectedCond = k;
+    document.querySelectorAll('.cond-pill').forEach(x => x.classList.toggle('active', x.dataset.cond === k));
+    pushSignerPrompt();
+  };
+  $('condPills').append(b);
+});
+
+$('selectOnlineBtn').onclick = () => {
+  if (!lastState) return;
+  ROLES.forEach(r => { $('role_' + r).checked = !!lastState.devices[r]?.ready; });
+};
+
+// QR URL builders
+function phoneUrl(role) {
+  return `${netInfo.scheme}://${activeLanIp}:${netInfo.port}/phone?token=${encodeURIComponent(token)}&role=${role}&fps=60`;
+}
+function signerUrl() {
+  return `${netInfo.scheme}://${activeLanIp}:${netInfo.port}/signer?token=${encodeURIComponent(token)}`;
+}
+function caUrl() {
+  return `${netInfo.scheme}://${activeLanIp}:${netInfo.port}/ca/rootCA.pem`;
+}
+function qrSrc(targetUrl) {
+  return authUrl('/api/qr.svg?data=' + encodeURIComponent(targetUrl));
+}
+
+function refreshQrCodes() {
+  if (!token) return;
+  PHONES.forEach(r => {
+    const u = phoneUrl(r);
+    $('qrimg_' + r).src = qrSrc(u);
+    $('hubQr_' + r).src = qrSrc(u);
+    $('hubUrl_' + r).textContent = u;
+  });
+  const su = signerUrl();
+  $('hubQr_signer').src = qrSrc(su);
+  $('hubUrl_signer').textContent = su;
+  const cu = caUrl();
+  $('hubQr_ca').src = qrSrc(cu);
+  $('hubUrl_ca').textContent = cu;
+}
+
+$('openSignerBtn').onclick = () => window.open('/signer?token=' + encodeURIComponent(token), '_blank');
+$('exportCsvBtn').onclick = () => window.open(authUrl('/api/export.csv'), '_blank');
+
+// Network info
+async function loadNetwork() {
+  netInfo = await api('/api/network');
+  const ips = netInfo.ips || [];
+  const pref = ips.find(x => x.preferred) || ips[0];
+  activeLanIp = pref ? pref.ip : location.hostname;
+  [$('lanIpQuick'), $('lanIpHub')].forEach(sel => {
+    sel.replaceChildren();
+    ips.forEach(x => {
+      const opt = new Option(`${x.ip} (${x.iface})`, x.ip, x.ip === activeLanIp, x.ip === activeLanIp);
+      sel.append(opt);
+    });
+    sel.onchange = () => {
+      activeLanIp = sel.value;
+      $('lanIpQuick').value = activeLanIp;
+      $('lanIpHub').value = activeLanIp;
+      refreshQrCodes();
+    };
+  });
+  $('diskPill').textContent = `${netInfo.free_gb} GB free`;
+  refreshQrCodes();
+}
+
+// Gloss Queue
+async function loadGlosses() {
+  const res = await api('/api/glosses');
+  glossItems = res.items || [];
+  const sel = $('glossSelect');
+  sel.replaceChildren();
+  glossItems.forEach((g, idx) => {
+    sel.append(new Option(`${g.id} — ${g.label} (${g.mode})`, idx));
+  });
+  if (glossItems.length && !$('gloss').value) applyGlossIndex(0);
+}
+
+function applyGlossIndex(idx) {
+  if (!glossItems.length) return;
+  idx = (idx + glossItems.length) % glossItems.length;
+  $('glossSelect').value = String(idx);
+  const g = glossItems[idx];
+  $('gloss').value = `${g.id} - ${g.label}`;
+  $('mode').value = g.mode;
+  pushSignerPrompt();
+}
+$('glossSelect').onchange = () => applyGlossIndex(+$('glossSelect').value);
+$('prevGloss').onclick = () => applyGlossIndex((+$('glossSelect').value || 0) - 1);
+$('nextGloss').onclick = () => applyGlossIndex((+$('glossSelect').value || 0) + 1);
+
+$('manageGlossBtn').onclick = () => {
+  $('glossBulk').value = glossItems.map(g => `${g.id} | ${g.label} | ${g.mode}`).join('\n');
+  $('glossModal').classList.add('on');
+};
+$('glossCancel').onclick = () => $('glossModal').classList.remove('on');
+$('glossSave').onclick = async () => {
+  const lines = $('glossBulk').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const items = lines.map((ln, i) => {
+    const parts = ln.split('|').map(s => s.trim());
+    if (parts.length >= 2) {
+      return { id: parts[0], label: parts[1], mode: parts[2] === 'continuous' ? 'continuous' : 'isolated' };
+    }
+    return { id: `G${String(i + 1).padStart(4, '0')}`, label: parts[0], mode: 'isolated' };
+  });
+  try {
+    await api('/api/glosses', 'POST', { items });
+    $('glossModal').classList.remove('on');
+    await loadGlosses();
+    applyGlossIndex(0);
+  } catch (e) { alert(e.message); }
+};
+
+// Sync Signer Display prompt
+async function pushSignerPrompt() {
+  if (!token) return;
+  try {
+    await api('/api/signer/prompt', 'POST', {
+      participant: $('participant').value || 'P001',
+      gloss: $('gloss').value || '—',
+      repetition: +$('repetition').value || 1,
+      mode: $('mode').value,
+      condition: selectedCond,
+      posture: $('posture').value,
+    });
+  } catch {}
+}
+['participant', 'gloss', 'repetition', 'mode', 'posture'].forEach(id => {
+  $(id).addEventListener('change', pushSignerPrompt);
+});
+
+// Live Polling
+let pollBusy = false;
+async function pollState() {
+  if (!token || pollBusy) return;
+  pollBusy = true;
+  try {
+    const s = await api('/api/state');
+    lastState = s;
+    const onlineCount = ROLES.filter(r => s.devices[r]?.ready).length;
+    const pill = $('onlinePill');
+    pill.textContent = `${onlineCount} / 5 Online`;
+    pill.className = 'pill ' + (onlineCount === 5 ? 'ok' : onlineCount > 0 ? 'warn' : 'bad');
+
+    // Update phone feeds (live image when online, inline QR when offline!)
+    PHONES.forEach(r => {
+      const d = s.devices[r];
+      const ok = !!d?.ready;
+      $('card_' + r).classList.toggle('online', ok);
+      $('dot_' + r).classList.toggle('on', ok);
+      $('st_' + r).textContent = ok ? 'READY' : 'SCAN QR';
+      $('chip_' + r).classList.toggle('on', ok);
+      const img = $('feed_' + r);
+      const qrb = $('qrbox_' + r);
+      if (ok) {
+        img.src = authUrl('/api/preview/' + r) + '&t=' + Date.now();
+        img.classList.add('show');
+        qrb.classList.add('hidden');
+        const tr = d.settings?.track;
+        const rtt = d.settings?.rtt_ms;
+        $('foot_' + r).textContent = tr
+          ? `${tr.width || '?'}×${tr.height || '?'} @ ${Math.round(tr.frameRate || 0)} FPS · RTT ${rtt ? rtt.toFixed(0) : '?'}ms`
+          : 'Connected & streaming';
+      } else {
+        img.classList.remove('show');
+        img.removeAttribute('src');
+        qrb.classList.remove('hidden');
+        $('foot_' + r).textContent = `Offline — scan QR above to pair ${r.toUpperCase()}`;
+      }
+    });
+
+    // Update Kinect & Leap feeds
+    const kOk = !!s.devices.kinect?.ready;
+    const lOk = !!s.devices.leap?.ready;
+    $('chip_kinect').classList.toggle('on', kOk);
+    $('chip_leap').classList.toggle('on', lOk);
+    [['depth', kOk], ['ir', kOk], ['body_index', kOk], ['leap', lOk]].forEach(([name, ok]) => {
+      $('card_' + name).classList.toggle('online', ok);
+      $('dot_' + name).classList.toggle('on', ok);
+      $('st_' + name).textContent = ok ? 'READY' : 'OFFLINE';
+      const img = $('sensor_' + name);
+      const off = $('off_' + name);
+      if (ok) {
+        img.src = authUrl('/api/preview/' + name) + '&t=' + Date.now();
+        img.classList.add('show');
+        off.classList.add('hidden');
+      } else {
+        img.classList.remove('show');
+        img.removeAttribute('src');
+        off.classList.remove('hidden');
+      }
+    });
+
+    // Active recording state
+    const a = s.active;
+    const box = $('recStatus');
+    const nowMs = s.server_ms || Date.now();
+    $('startBtn').disabled = !!a;
+    $('stopBtn').disabled = !a || a.status !== 'recording' || nowMs < a.start_ms + 500;
+
+    if (a) {
+      lastActiveId = a.id;
+      if (a.status === 'recording') {
+        if (nowMs < a.start_ms) {
+          box.className = 'rec-status counting';
+          box.textContent = `GET READY · Starting in ${Math.ceil((a.start_ms - nowMs) / 1000)}s`;
+        } else {
+          const sec = Math.floor((nowMs - a.start_ms) / 1000);
+          box.className = 'rec-status recording';
+          box.textContent = `● RECORDING · ${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')} (${a.roles.length} devices)`;
+        }
+      } else {
+        const done = Object.keys(a.results || {}).length;
+        box.className = 'rec-status finalizing';
+        box.textContent = `Finalizing uploads (${done} / ${a.roles.length})...`;
+      }
+    } else {
+      if (lastActiveId) {
+        const finishedId = lastActiveId;
+        lastActiveId = null;
+        if ($('autoAdvance').checked) {
+          const rep = +$('repetition').value || 1;
+          if (rep < 2) {
+            $('repetition').value = rep + 1;
+            pushSignerPrompt();
+          } else {
+            $('repetition').value = 1;
+            applyGlossIndex((+$('glossSelect').value || 0) + 1);
+          }
+        }
+        loadStats();
+        loadTakes(finishedId);
+      }
+      box.className = 'rec-status';
+      const proc = (s.processing || []).length;
+      box.textContent = proc
+        ? `IDLE · Extracting 2D/3D pose & previews (${proc} job${proc > 1 ? 's' : ''})...`
+        : 'IDLE · Press Start or Spacebar to record';
+    }
+  } catch (e) {
+    $('errBox').textContent = e.message;
+  } finally {
+    pollBusy = false;
+  }
+}
+
+async function loadStats() {
+  if (!token) return;
+  try {
+    const st = await api('/api/stats');
+    $('kTotal').textContent = st.total_takes;
+    $('kApproved').textContent = st.approved;
+    $('kFull').textContent = st.full_multimodal;
+    $('kPartial').textContent = st.partial;
+    $('kSigners').textContent = st.participants;
+    $('kGlosses').textContent = st.glosses;
+    $('diskPill').textContent = `${st.free_gb} GB free`;
+  } catch {}
+}
+
+// Start / Stop Recording
+const numVal = id => $(id).value === '' ? null : +$(id).value;
+async function startRecording() {
+  $('errBox').textContent = '';
+  const chosenRoles = ROLES.filter(r => $('role_' + r).checked);
+  try {
+    await api('/api/start', 'POST', {
+      participant: $('participant').value.trim() || 'P001',
+      gloss: $('gloss').value.trim() || 'TEST',
+      repetition: +$('repetition').value || 1,
+      mode: $('mode').value,
+      condition: selectedCond,
+      posture: $('posture').value,
+      height_cm: numVal('height'),
+      lux: numVal('lux'),
+      calibration_id: $('calibration').value.trim() || 'uncalibrated',
+      notes: $('notes').value.trim(),
+      roles: chosenRoles,
+      consent: $('consent').checked,
+      placement: $('placement').checked,
+      test_mode: testMode,
+      lead_in_ms: Math.round((+$('leadIn').value || 2.5) * 1000)
+    });
+    pollState();
+  } catch (e) {
+    $('errBox').textContent = e.message;
+  }
+}
+
+async function stopRecording() {
+  $('errBox').textContent = '';
+  try {
+    await api('/api/stop', 'POST');
+    pollState();
+  } catch (e) {
+    $('errBox').textContent = e.message;
+  }
+}
+
+$('startBtn').onclick = startRecording;
+$('stopBtn').onclick = stopRecording;
+
+// Spacebar shortcut for fast operator recording!
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space') return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (!$('tab-capture').classList.contains('active')) return;
+  e.preventDefault();
+  if (!$('stopBtn').disabled) stopRecording();
+  else if (!$('startBtn').disabled) startRecording();
+});
+
+// Take History & Review Tab
+async function loadTakes(autoOpenId = null) {
+  if (!token) return;
+  try {
+    allTakes = await api('/api/takes');
+    renderTakeList();
+    if (autoOpenId) showTake(autoOpenId);
+  } catch {}
+}
+
+function renderTakeList() {
+  const q = $('searchTakes').value.trim().toLowerCase();
+  const flt = $('filterTakes').value;
+  const list = $('takeList');
+  list.replaceChildren();
+  const filtered = allTakes.filter(m => {
+    if (q && !(m.participant + ' ' + m.gloss + ' ' + m.condition + ' ' + m.id).toLowerCase().includes(q)) return false;
+    const isFull = m.capture_tier === 'full_multimodal' || (m.roles || []).length === 5;
+    if (flt === 'full' && !isFull) return false;
+    if (flt === 'partial' && isFull) return false;
+    if (flt === 'review' && m.status !== 'review') return false;
+    if (flt === 'approved' && m.status !== 'approved_pilot') return false;
+    return true;
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:24px">No matching takes yet.</p>';
+    return;
+  }
+  filtered.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'take-item' + (m.id === selectedTakeId ? ' selected' : '');
+    const isFull = m.capture_tier === 'full_multimodal' || (m.roles || []).length === 5;
+    div.innerHTML = `
+      <div class="take-top">
+        <span>${m.participant} · ${m.gloss}</span>
+        <span class="badge ${m.status}">${m.status.replace('_', ' ')}</span>
+      </div>
+      <div class="take-meta">
+        <span class="badge ${isFull ? 'tier-full' : 'tier-test'}">${isFull ? 'FULL 5/5' : 'PARTIAL (' + (m.roles || []).length + '/5)'}</span>
+        <span>Rep ${m.repetition}</span>
+        <span>${m.condition}</span>
+        <span>${m.posture || ''}</span>
+      </div>
+    `;
+    div.onclick = () => showTake(m.id);
+    list.append(div);
+  });
+}
+$('searchTakes').oninput = renderTakeList;
+$('filterTakes').onchange = renderTakeList;
+$('refreshTakes').onclick = () => loadTakes(selectedTakeId);
+
+async function showTake(id) {
+  selectedTakeId = id;
+  renderTakeList();
+  try {
+    const m = await api('/api/takes/' + id);
+    const pane = $('reviewPane');
+    const qr = m.quality_report || {};
+    const isFull = m.capture_tier === 'full_multimodal' || (m.roles || []).length === 5;
+
+    let metricsHtml = '<div class="metrics-grid">';
+    PHONES.forEach(r => {
+      const rgb = qr.rgb?.[r];
+      const pose = qr.pose?.[r];
+      if (rgb || pose) {
+        metricsHtml += `<div class="metric">
+          <small>${r.toUpperCase()} RGB + 2D/3D Pose</small>
+          <strong>${rgb?.fps ? rgb.fps + ' FPS' : 'Video OK'} ${rgb?.width ? `(${rgb.width}×${rgb.height})` : ''}</strong>
+          <small>${pose?.status === 'ok' ? `Body ${pose.body_detected_pct}% · Hands ${pose.hand_detected_pct}%` : (m.is_processing ? 'Extracting 2D/3D pose...' : 'Pose pending')}</small>
+        </div>`;
+      }
+    });
+    if (qr.kinect?.summary || m.results?.kinect) {
+      const ks = qr.kinect?.summary;
+      metricsHtml += `<div class="metric">
+        <small>Kinect Depth / IR / Skeleton</small>
+        <strong>${ks ? `${ks.frames} frames @ ${ks.measured_fps} FPS` : `${m.results?.kinect?.frames || 0} frames`}</strong>
+        <small>${ks ? `3D Body tracked: ${ks.body_coverage_pct}%` : 'Lossless raw saved'}</small>
+      </div>`;
+    }
+    if (qr.leap?.frames || m.results?.leap) {
+      const lp = qr.leap;
+      metricsHtml += `<div class="metric">
+        <small>Leap Motion 3D Hands</small>
+        <strong>${lp?.frames ? `${lp.frames} frames @ ${lp.measured_fps} Hz` : `${m.results?.leap?.frames || 0} frames`}</strong>
+        <small>${lp?.hand_coverage_pct !== undefined ? `Hands: ${lp.hand_coverage_pct}% · 2-Hand: ${lp.two_hand_pct}%` : 'CSV saved'}</small>
+      </div>`;
+    }
+    metricsHtml += '</div>';
+
+    let mediaHtml = '<div class="media-grid">';
+    let filesHtml = '<div class="files-wrap">';
+    (m.files || []).forEach(f => {
+      const u = authUrl('/media/' + id + '/' + f.split('/').map(encodeURIComponent).join('/'));
+      if (/\.(mp4|webm)$/i.test(f)) {
+        mediaHtml += `<div class="media-box"><p>${f}</p><video src="${u}" controls preload="metadata"></video></div>`;
+      } else if (/\.png$/i.test(f)) {
+        mediaHtml += `<div class="media-box"><p>${f}</p><img src="${u}" alt="${f}"></div>`;
+      }
+      filesHtml += `<a class="file-link" href="${u}" target="_blank">⬇ ${f}</a>`;
+    });
+    mediaHtml += '</div>';
+    filesHtml += '</div>';
+
+    pane.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 4px">${m.participant} · ${m.gloss} <span style="color:var(--muted);font-weight:500">(Rep ${m.repetition})</span></h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge ${m.status}">${m.status.replace('_', ' ')}</span>
+            <span class="badge ${isFull ? 'tier-full' : 'tier-test'}">${isFull ? 'FULL 5/5 MULTIMODAL' : 'PARTIAL / TEST (' + (m.roles || []).join(', ') + ')'}</span>
+            <span class="badge">${m.mode}</span>
+            <span class="badge">${m.condition}</span>
+            <span class="badge">${m.posture || ''}</span>
+            ${m.is_processing ? '<span class="badge review">⏳ Processing Pose & Previews...</span>' : ''}
+          </div>
+        </div>
+        <button id="reprocBtn" style="font-size:12px">↻ Re-extract 2D/3D Pose &amp; Previews</button>
+      </div>
+      ${metricsHtml}
+      ${mediaHtml}
+      <label class="fld" style="margin-top:10px">Review Notes</label>
+      <textarea id="revNotes" rows="2" placeholder="Add review or quality notes...">${m.notes || ''}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button id="btnApprove" class="btn-ok">✓ Approve Pilot</button>
+        <button id="btnTestSave" class="btn-primary">✓ Save as Test</button>
+        <button id="btnRetake" class="btn-warn">↻ Retake (Pre-fill)</button>
+        <button id="btnReject" class="btn-bad">✕ Reject</button>
+        <button id="btnEditMeta" class="btn-ghost">✎ Edit Gloss</button>
+      </div>
+      <details class="adv" style="margin-top:12px">
+        <summary>All Saved Files &amp; Raw Modality Downloads (${(m.files || []).length} files)</summary>
+        ${filesHtml}
+      </details>
+    `;
+
+    const doReview = async decision => {
+      try {
+        await api('/api/takes/' + id + '/review', 'POST', { decision, notes: $('revNotes').value });
+        if (decision === 'retake') {
+          $('participant').value = m.participant;
+          $('gloss').value = m.gloss;
+          $('repetition').value = m.repetition;
+          $('mode').value = m.mode;
+          $('posture').value = m.posture || 'standing';
+          selectedCond = m.condition || 'normal';
+          document.querySelectorAll('.cond-pill').forEach(x => x.classList.toggle('active', x.dataset.cond === selectedCond));
+          document.querySelector('.tab[data-tab="capture"]').click();
+          pushSignerPrompt();
+        }
+        loadStats();
+        await loadTakes(id);
+      } catch (e) { alert(e.message); }
+    };
+    $('btnApprove').onclick = () => doReview('approved_pilot');
+    $('btnTestSave').onclick = () => doReview('test_saved');
+    $('btnRetake').onclick = () => doReview('retake');
+    $('btnReject').onclick = () => doReview('rejected');
+    $('btnEditMeta').onclick = async () => {
+      const g = prompt('Update Gloss / Sentence:', m.gloss);
+      if (g === null || !g.trim()) return;
+      await api('/api/takes/' + id, 'PATCH', { gloss: g.trim(), notes: $('revNotes').value });
+      loadTakes(id);
+    };
+    $('reprocBtn').onclick = async () => {
+      await api('/api/takes/' + id + '/process', 'POST');
+      $('reprocBtn').textContent = '⏳ Queued — click Refresh in a few seconds';
+    };
+  } catch (e) {
+    $('reviewPane').innerHTML = `<p class="err-box">${e.message}</p>`;
+  }
+}
+
+// Bootstrap
+async function init() {
+  if (!token) {
+    $('loginModal').classList.add('on');
+    return;
+  }
+  try {
+    await Promise.all([loadNetwork(), loadGlosses(), loadStats(), loadTakes()]);
+    $('loginModal').classList.remove('on');
+    pollState();
+  } catch (e) {
+    $('loginErr').textContent = e.message;
+    $('loginModal').classList.add('on');
+  }
+}
+
+$('loginBtn').onclick = () => {
+  token = $('tokenInput').value.trim();
+  if (!token) return;
+  sessionStorage.setItem('isl_token', token);
+  $('loginErr').textContent = '';
+  init();
+};
+$('tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+setInterval(pollState, 800);
+setInterval(loadStats, 6000);
+init();
+</script>
+</body>
+</html>

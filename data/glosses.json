@@ -1,0 +1,92 @@
+[
+  {
+    "id": "G0001",
+    "label": "HELLO",
+    "mode": "isolated",
+    "category": "Greetings"
+  },
+  {
+    "id": "G0002",
+    "label": "WATER",
+    "mode": "isolated",
+    "category": "Everyday"
+  },
+  {
+    "id": "G0003",
+    "label": "THANK YOU",
+    "mode": "isolated",
+    "category": "Greetings"
+  },
+  {
+    "id": "G0004",
+    "label": "HELP",
+    "mode": "isolated",
+    "category": "Emergency"
+  },
+  {
+    "id": "G0005",
+    "label": "EAT",
+    "mode": "isolated",
+    "category": "Everyday"
+  },
+  {
+    "id": "G0006",
+    "label": "BOOK",
+    "mode": "isolated",
+    "category": "Education"
+  },
+  {
+    "id": "G0007",
+    "label": "GOOD",
+    "mode": "isolated",
+    "category": "Emotions"
+  },
+  {
+    "id": "G0008",
+    "label": "COME",
+    "mode": "isolated",
+    "category": "Actions"
+  },
+  {
+    "id": "G0009",
+    "label": "GO",
+    "mode": "isolated",
+    "category": "Actions"
+  },
+  {
+    "id": "G0010",
+    "label": "STOP",
+    "mode": "isolated",
+    "category": "Actions"
+  },
+  {
+    "id": "S0001",
+    "label": "I WANT WATER",
+    "mode": "continuous",
+    "category": "Sentence"
+  },
+  {
+    "id": "S0002",
+    "label": "HELLO HOW ARE YOU",
+    "mode": "continuous",
+    "category": "Sentence"
+  },
+  {
+    "id": "S0003",
+    "label": "PLEASE HELP ME",
+    "mode": "continuous",
+    "category": "Sentence"
+  },
+  {
+    "id": "S0004",
+    "label": "THANK YOU VERY MUCH",
+    "mode": "continuous",
+    "category": "Sentence"
+  },
+  {
+    "id": "S0005",
+    "label": "WHERE IS THE BOOK",
+    "mode": "continuous",
+    "category": "Sentence"
+  }
+]
